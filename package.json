@@ -4,7 +4,8 @@
   "description": "Personal AI Floating Overlay HUD for live meetings, teleprompter, translation, screenshot Q&A, and automated notes",
   "main": "src/main/main.js",
   "author": "Personal Experiment",
-  "license": "MIT",
+  "private": true,
+  "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",

@@ -6,7 +6,7 @@
 
 Aplikasi desktop **Electron** bergaya *monochrome pitch-black studio* dengan arsitektur **2 jendela** (*Main Workspace* + *Dual-Mode Floating Overlay*) untuk latihan wawancara suara real-time, rapat klien, presentasi, dan asisten rapat langsung berbasis **BYOK (Bring Your Own Key)** atau **100% Local Offline**.
 
-> **Privasi 100% Lokal:** Semua API key, CV, pengaturan, dan riwayat rapat disimpan hanya di perangkat Anda (`%APPDATA%\athenai\`). Tidak ada akun berbayar, tidak ada server perantara, dan kode sumbernya 100% terbuka (lisensi MIT).
+> **Privasi 100% Lokal:** Semua API key, CV, pengaturan, dan riwayat rapat disimpan hanya di perangkat Anda (`%APPDATA%\athenai\`). Tidak ada akun berbayar dan tidak ada server perantara.
 
 ---
 
@@ -22,7 +22,6 @@ Aplikasi desktop **Electron** bergaya *monochrome pitch-black studio* dengan ars
   - [F. Mode 100% Offline (Tanpa Cloud API)](#f-mode-100-offline-tanpa-cloud-api)
 - [4. Daftar Lengkap Shortcut Global](#4-daftar-lengkap-shortcut-global)
 - [5. Build Installer `.exe` & Pengembangan](#5-build-installer-exe--pengembangan)
-- [6. Lisensi](#6-lisensi)
 
 ---
 
@@ -163,9 +162,3 @@ npm start          # Jalankan AthenAI
 npm run dev        # Jalankan dengan Chrome DevTools terpisah
 npm run build:win  # Build Windows Installer (NSIS) + Portable .exe di folder dist\
 ```
-
----
-
-## 6. Lisensi
-
-Proyek ini dirilis dengan lisensi [MIT](LICENSE).
