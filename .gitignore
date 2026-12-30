@@ -3,6 +3,8 @@ dist/
 *.log
 .env
 .env.*
+athenai-config.json
+athenai-sessions.json
 aurahud-config.json
 aurahud-sessions.json
 .DS_Store

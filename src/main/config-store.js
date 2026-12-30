@@ -73,11 +73,27 @@ const DEFAULT_CONFIG = {
 };
 
 function getConfigPath() {
-  return path.join(app.getPath('userData'), 'aurahud-config.json');
+  return path.join(app.getPath('userData'), 'athenai-config.json');
 }
 
 function getSessionsPath() {
-  return path.join(app.getPath('userData'), 'aurahud-sessions.json');
+  return path.join(app.getPath('userData'), 'athenai-sessions.json');
+}
+
+function getLegacyUserDataPath(fileName) {
+  return path.join(app.getPath('appData'), 'aurahud', fileName);
+}
+
+function migrateLegacyFileIfNeeded(targetPath, legacyFileName) {
+  try {
+    if (fs.existsSync(targetPath)) return;
+    const legacyPath = getLegacyUserDataPath(legacyFileName);
+    if (!fs.existsSync(legacyPath)) return;
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+    fs.copyFileSync(legacyPath, targetPath);
+  } catch (err) {
+    console.warn('[ConfigStore] Legacy migration skipped:', err.message);
+  }
 }
 
 function deepMerge(defaults, overrides) {
@@ -104,6 +120,7 @@ function deepMerge(defaults, overrides) {
 function loadConfig() {
   try {
     const configPath = getConfigPath();
+    migrateLegacyFileIfNeeded(configPath, 'aurahud-config.json');
     if (!fs.existsSync(configPath)) return structuredClone(DEFAULT_CONFIG);
     return deepMerge(DEFAULT_CONFIG, JSON.parse(fs.readFileSync(configPath, 'utf8')));
   } catch (err) {
@@ -127,6 +144,7 @@ function saveConfig(nextConfig) {
 function loadSessions() {
   try {
     const p = getSessionsPath();
+    migrateLegacyFileIfNeeded(p, 'aurahud-sessions.json');
     if (!fs.existsSync(p)) return [];
     const parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
     return Array.isArray(parsed) ? parsed : [];

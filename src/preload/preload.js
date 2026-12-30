@@ -6,7 +6,7 @@ function onChannel(channel, callback) {
   return () => ipcRenderer.removeListener(channel, listener);
 }
 
-contextBridge.exposeInMainWorld('auraAPI', {
+contextBridge.exposeInMainWorld('athenAPI', {
   // Initial state & config
   getInitialState: () => ipcRenderer.invoke('app:get-initial-state'),
   saveConfig: (partialConfig) => ipcRenderer.invoke('config:save', partialConfig),

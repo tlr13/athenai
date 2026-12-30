@@ -1,7 +1,7 @@
 import { DualAudioCapture, listAudioInputDevices } from './audio-capture.js';
 import { renderMarkdown, renderMermaidDiagrams } from './markdown.js';
 
-const api = window.auraAPI;
+const api = window.athenAPI;
 const $ = (id) => document.getElementById(id);
 
 const state = {
@@ -585,7 +585,7 @@ function renderQuestionBank() {
     .join('');
 }
 
-// ==================== AURAHUD VOICE STUDIO ENGINE ====================
+// ==================== ATHENAI VOICE STUDIO ENGINE ====================
 let studioAudioCtx = null;
 let studioAnalyser = null;
 let studioSourceNode = null;
@@ -649,7 +649,7 @@ const livePcmPlayer = {
 
     this.activeNodes.add(src);
     if (state.sim.active && state.sim.orbState !== 'speaking') {
-      const persona = state.modes[state.sim.type]?.personaName || 'Aura AI';
+      const persona = state.modes[state.sim.type]?.personaName || 'AthenAI';
       setStudioState('speaking', `${persona} is speaking (Live Native Audio)...`);
     }
 
@@ -868,7 +868,7 @@ function playAudioBase64(audioBase64, mimeType = 'audio/wav', syncEntry = null) 
       studioAnalyser.connect(studioAudioCtx.destination);
       studioSourceNode = src;
 
-      const persona = state.modes[state.sim.type]?.personaName || 'Aura AI';
+      const persona = state.modes[state.sim.type]?.personaName || 'AthenAI';
       setStudioState('speaking', `${persona} is speaking...`);
 
       if (syncEntry) {
@@ -994,7 +994,7 @@ async function speakEntryAudio(entry, isReplay = false) {
     await playAudioBase64(entry.audioBase64, entry.audioMime || 'audio/wav', isReplay ? null : entry);
     return;
   }
-  const persona = state.modes[state.sim.type]?.personaName || 'Aura AI';
+  const persona = state.modes[state.sim.type]?.personaName || 'AthenAI';
   setStudioState('thinking', `Synthesizing ${persona}'s voice...`);
   try {
     const tts = await api.synthesizeSpeech({
@@ -1724,7 +1724,7 @@ function wireEvents() {
     }
   });
 
-  // AuraHUD Voice Studio controls
+  // AthenAI Voice Studio controls
   $('btnSimEndCall').addEventListener('click', endSimulationSession);
   $('btnSimMic').addEventListener('click', toggleSimMic);
   $('btnSimCam').addEventListener('click', toggleSimCam);
@@ -1936,7 +1936,7 @@ function wireEvents() {
 
   api.onLiveVoiceOutTranscript(({ text }) => {
     if (!state.sim.active || !state.sim.liveNative || !text) return;
-    const persona = state.modes[state.sim.type]?.personaName || 'Aura AI';
+    const persona = state.modes[state.sim.type]?.personaName || 'AthenAI';
     showSimCaption(persona, text);
     api.pushLiveInterim({ source: 'system', speaker: persona, text });
   });
@@ -1967,7 +1967,7 @@ function wireEvents() {
     livePcmPlayer.flush();
     const chunks = livePcmPlayer.takeTurnChunks();
     if (partialAi) {
-      const persona = state.modes[state.sim.type]?.personaName || 'Aura AI';
+      const persona = state.modes[state.sim.type]?.personaName || 'AthenAI';
       const entry = {
         id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
         role: 'ai',
@@ -1991,7 +1991,7 @@ function wireEvents() {
     livePcmPlayer.markTurnComplete();
     if (!aiText) return;
 
-    const persona = state.modes[state.sim.type]?.personaName || 'Aura AI';
+    const persona = state.modes[state.sim.type]?.personaName || 'AthenAI';
     let translation = '';
     if (state.sim.translate && state.sim.userLanguage !== state.sim.interviewLanguage) {
       translation = await api

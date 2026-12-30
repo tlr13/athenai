@@ -3,7 +3,7 @@ import { renderMarkdown, renderMermaidDiagrams } from './markdown.js';
 import { MicEchoGuard } from './echo-guard.js';
 import { analyzeTriggerIntent } from './intent-detector.js';
 
-const api = window.auraAPI;
+const api = window.athenAPI;
 const $ = (id) => document.getElementById(id);
 
 const echoGuard = new MicEchoGuard({ windowMs: 5000, overlapThreshold: 0.62 });

@@ -522,7 +522,7 @@ function updateTrayMenu() {
   if (!tray) return;
   const ovVisible = Boolean(overlayWindow && !overlayWindow.isDestroyed() && overlayWindow.isVisible());
   const menu = Menu.buildFromTemplate([
-    { label: 'AuraHUD — AI Work & Meeting Assistant', enabled: false },
+    { label: 'AthenAI — AI Work & Meeting Assistant', enabled: false },
     { type: 'separator' },
     {
       label: 'Buka Dashboard Workspace',
@@ -557,7 +557,7 @@ function updateTrayMenu() {
     { type: 'separator' },
     { label: 'Reset Posisi Overlay', click: () => resetOverlayPosition() },
     { type: 'separator' },
-    { label: 'Keluar AuraHUD', click: () => app.quit() },
+    { label: 'Keluar AthenAI', click: () => app.quit() },
   ]);
   tray.setContextMenu(menu);
 }
@@ -569,7 +569,7 @@ function createTray() {
   if (fs.existsSync(trayIconPath)) img = nativeImage.createFromPath(trayIconPath);
   else if (fs.existsSync(fallbackPath)) img = nativeImage.createFromPath(fallbackPath).resize({ width: 16, height: 16 });
   tray = new Tray(img);
-  tray.setToolTip('AuraHUD — AI Work & Meeting Assistant');
+  tray.setToolTip('AthenAI — AI Work & Meeting Assistant');
   tray.on('click', () => {
     if (dashboardWindow && !dashboardWindow.isDestroyed()) {
       dashboardWindow.show();
@@ -973,7 +973,7 @@ function registerIpcHandlers() {
     const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
     const res = await dialog.showSaveDialog(owner, {
       title: 'Export Meeting Notes',
-      defaultPath: `AuraHUD-Notes-${stamp}.md`,
+      defaultPath: `AthenAI-Notes-${stamp}.md`,
       filters: [
         { name: 'Markdown', extensions: ['md'] },
         { name: 'Text', extensions: ['txt'] },
@@ -1008,7 +1008,7 @@ async function runSmokeTest() {
 
   const dashProbe = await dashboardWindow.webContents.executeJavaScript(`(() => ({
     title: document.title,
-    hasAuraAPI: typeof window.auraAPI === 'object',
+    hasAthenAPI: typeof window.athenAPI === 'object',
     hasMermaid: typeof window.mermaid === 'object',
     hasJdField: Boolean(document.getElementById('txtJobDesc')),
     hasVocabField: Boolean(document.getElementById('txtCustomVocab')),
@@ -1023,7 +1023,7 @@ async function runSmokeTest() {
 
   const ovProbe = await overlayWindow.webContents.executeJavaScript(`(() => ({
     title: document.title,
-    hasAuraAPI: typeof window.auraAPI === 'object',
+    hasAthenAPI: typeof window.athenAPI === 'object',
     hasMermaid: typeof window.mermaid === 'object',
     hasCropBtn: Boolean(document.getElementById('btnCropScreen')),
     hasDiagramToggle: Boolean(document.getElementById('chkDrawDiagram')),
@@ -1035,10 +1035,10 @@ async function runSmokeTest() {
 
   if (
     errors.length ||
-    !dashProbe.hasAuraAPI ||
+    !dashProbe.hasAthenAPI ||
     !dashProbe.hasMermaid ||
     !dashProbe.hasJdField ||
-    !ovProbe.hasAuraAPI ||
+    !ovProbe.hasAthenAPI ||
     !ovProbe.hasMermaid ||
     !ovProbe.hasCropBtn
   ) {

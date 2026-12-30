@@ -90,6 +90,10 @@ body {
   color: var(--white);
 }
 
+.brand-ai {
+  color: #38bdf8;
+}
+
 .titlebar-badge {
   font-size: 10.5px;
   padding: 2px 7px;
@@ -1122,7 +1126,7 @@ kbd {
   color: var(--text);
 }
 
-/* ==================== AURAHUD VOICE STUDIO (ORIGINAL REDESIGN) ==================== */
+/* ==================== ATHENAI VOICE STUDIO (ORIGINAL REDESIGN) ==================== */
 .sim-room {
   position: fixed;
   inset: 38px 0 0 0;

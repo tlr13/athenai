@@ -1,5 +1,5 @@
 {
-  "name": "aurahud",
+  "name": "athenai",
   "version": "1.0.0",
   "description": "Personal AI Floating Overlay HUD for live meetings, teleprompter, translation, screenshot Q&A, and automated notes",
   "main": "src/main/main.js",
@@ -22,8 +22,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.personal.aurahud",
-    "productName": "AuraHUD",
+    "appId": "com.personal.athenai",
+    "productName": "AthenAI",
     "directories": {
       "output": "dist",
       "buildResources": "assets"

@@ -7,7 +7,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:; script-src 'self';"
     />
-    <title>AuraHUD — AI Work And Meeting Assistant</title>
+    <title>AthenAI — AI Work And Meeting Assistant</title>
     <link rel="stylesheet" href="dashboard.css" />
     <script src="vendor/mermaid.min.js"></script>
   </head>
@@ -16,7 +16,7 @@
       <!-- CUSTOM MONOCHROME TITLEBAR -->
       <header class="titlebar">
         <div class="titlebar-left">
-          <span class="titlebar-brand">AuraHUD</span>
+          <span class="titlebar-brand">Athen<span class="brand-ai">AI</span></span>
           <span class="titlebar-badge">AI Assistant</span>
         </div>
         <div class="titlebar-controls">
@@ -35,7 +35,7 @@
       <!-- FIRST-RUN SPLIT-SCREEN ONBOARDING (Screenshots 10 & 11) -->
       <section id="onboardingView" class="onboarding-view">
         <div class="onb-left">
-          <div class="onb-logo">AuraHUD</div>
+          <div class="onb-logo">Athen<span class="brand-ai">AI</span></div>
           <div class="onb-tagline">AI Work And Meeting Assistant</div>
         </div>
         <div class="onb-right">
@@ -307,7 +307,7 @@
                 <span class="badge-pill" id="vocabCountBadge">0 terms</span>
               </div>
               <p class="field-hint">Comma-separated technical terms, acronyms, product names, or colleague names. Sent directly to Gemini Transcribe 1, Whisper, and Deepgram so STT spells them accurately.</p>
-              <textarea id="txtCustomVocab" class="textarea" rows="2" placeholder="Kubernetes, PostgreSQL, GraphQL, OKR, Microservices, AuraHUD, Antigravity..."></textarea>
+              <textarea id="txtCustomVocab" class="textarea" rows="2" placeholder="Kubernetes, PostgreSQL, GraphQL, OKR, Microservices, AthenAI, Antigravity..."></textarea>
 
               <div class="switch-row" style="padding-top: 6px; border-top: 1px solid #1e1e26">
                 <div>
@@ -617,7 +617,7 @@
         </main>
       </div>
 
-      <!-- ==================== AURAHUD VOICE STUDIO (ORIGINAL REDESIGN) ==================== -->
+      <!-- ==================== ATHENAI VOICE STUDIO (ORIGINAL REDESIGN) ==================== -->
       <section id="simRoom" class="sim-room">
         <header class="studio-topbar">
           <div class="studio-top-left">
@@ -648,7 +648,7 @@
             <div class="studio-stage-meta">
               <div class="studio-persona-chip">
                 <span style="width: 8px; height: 8px; border-radius: 50%; background: #818cf8"></span>
-                <span id="simStageSpeaker">Aura HR · AI Interviewer</span>
+                <span id="simStageSpeaker">Athena HR · AI Interviewer</span>
               </div>
               <span id="simTtsEnginePill" class="studio-engine-pill">Audio Engine: Ready</span>
             </div>
@@ -657,7 +657,7 @@
               <canvas id="simSpectrumCanvas" width="536" height="536"></canvas>
               <div class="visualizer-core">
                 <span id="simCoreTag" class="core-state-tag">CONNECTING</span>
-                <span id="simCoreName" class="core-persona-name">Aura HR</span>
+                <span id="simCoreName" class="core-persona-name">Athena HR</span>
               </div>
             </div>
 
@@ -721,7 +721,7 @@
           </div>
           <div class="modal-body">
             <div id="modalSimTypeList" class="sim-type-list"></div>
-            <p class="field-hint">Pick the practice scenario. Every scenario uses the same language and voice; only the AI role and how AuraHUD helps you answer differ.</p>
+            <p class="field-hint">Pick the practice scenario. Every scenario uses the same language and voice; only the AI role and how AthenAI helps you answer differ.</p>
           </div>
           <div class="modal-foot">
             <button class="btn-ghost" data-close-modal="modalSimType">Cancel</button>

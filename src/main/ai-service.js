@@ -399,8 +399,8 @@ class AIService {
     const headers = { 'Content-Type': 'application/json' };
     if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
     if (providerId === 'openrouter') {
-      headers['HTTP-Referer'] = 'https://aurahud.local';
-      headers['X-Title'] = 'AuraHUD Personal AI Assistant';
+      headers['HTTP-Referer'] = 'https://athenai.local';
+      headers['X-Title'] = 'AthenAI Personal AI Assistant';
     }
 
     const userContent = imageBase64
@@ -483,8 +483,8 @@ class AIService {
     const headers = { 'Content-Type': 'application/json' };
     if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
     if (providerId === 'openrouter') {
-      headers['HTTP-Referer'] = 'https://aurahud.local';
-      headers['X-Title'] = 'AuraHUD Personal AI Assistant';
+      headers['HTTP-Referer'] = 'https://athenai.local';
+      headers['X-Title'] = 'AthenAI Personal AI Assistant';
     }
 
     const userContent =
@@ -897,7 +897,7 @@ IMPORTANT: Output ONLY natural spoken dialogue (no quotes, no speaker prefix, no
    */
   synthesizeWindowsLocalWav(text) {
     return new Promise((resolve, reject) => {
-      const tmpWav = path.join(os.tmpdir(), `aurahud_tts_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.wav`);
+      const tmpWav = path.join(os.tmpdir(), `athenai_tts_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.wav`);
       const safeTextB64 = Buffer.from(String(text || '').slice(0, 1200), 'utf8').toString('base64');
       const psScript = [
         'Add-Type -AssemblyName System.Speech;',

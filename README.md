@@ -1,8 +1,8 @@
-# AuraHUD — Personal AI Work & Meeting Assistant
+# AthenAI — Personal AI Work & Meeting Assistant
 
 Aplikasi desktop **Electron** bergaya *monochrome pitch-black studio* dengan arsitektur **2 jendela** (*Main Workspace* + *Dual-Mode Floating Overlay*) untuk latihan wawancara, rapat klien, presentasi, dan asisten real-time berbasis **BYOK (Bring Your Own Key)** atau **Local Offline**.
 
-> **Privasi Lokal**: Semua konfigurasi, API key, CV, dan riwayat sesi disimpan **100% lokal** di perangkat masing-masing (`%APPDATA%\aurahud\`). Tidak ada server pihak ketiga atau akun berbayar dari aplikasi ini.
+> **Privasi Lokal**: Semua konfigurasi, API key, CV, dan riwayat sesi disimpan **100% lokal** di perangkat masing-masing (`%APPDATA%\athenai\`). Tidak ada server pihak ketiga atau akun berbayar dari aplikasi ini.
 
 ---
 
@@ -16,8 +16,8 @@ Aplikasi desktop **Electron** bergaya *monochrome pitch-black studio* dengan ars
 ### Instalasi & Jalankan
 
 ```powershell
-git clone https://github.com/tlr13/aurahud.git
-cd aurahud
+git clone https://github.com/tlr13/athenai.git
+cd athenai
 npm install
 npm start
 ```
@@ -39,7 +39,7 @@ npm start
 - **Speculative Pre-Warm Cache**: Setelah lawan bicara berhenti bicara ~0,5 detik, draf jawaban disiapkan diam-diam di latar belakang sehingga menekan **`Ctrl+Q`** menampilkan jawaban secara **instan**.
 - **Predicted Follow-Up Chips (`Q1`, `Q2`, `Q3`)**: Tiga pertanyaan lanjutan kontekstual muncul otomatis di bawah kartu jawaban dan bisa langsung diklik.
 
-### 2. AuraHUD Voice Studio (Gemini Live Native Audio `<1s`)
+### 2. AthenAI Voice Studio (Gemini Live Native Audio `<1s`)
 - Simulasi wawancara, rapat klien, sales pitch, presentasi, dan customer service menggunakan **Gemini Live Native Audio (`gemini-live-1`)** — streaming audio 24 kHz PCM *gapless* berlatensi <1 detik, mendukung *barge-in* (bisa menyela AI secara alami), visualizer spektrum audio 60 FPS, *Live Dialogue & Coach*, serta sinkronisasi langsung ke Floating Overlay.
 - Dilengkapi fallback turn-based TTS (`gemini-3.8-flash-lite-tts` / OpenAI TTS / Windows SAPI offline).
 

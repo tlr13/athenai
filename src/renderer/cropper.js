@@ -1,4 +1,4 @@
-const api = window.auraAPI;
+const api = window.athenAPI;
 
 const bgImg = document.getElementById('bgImg');
 const dimLayer = document.getElementById('dimLayer');
