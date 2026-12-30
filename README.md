@@ -4,20 +4,36 @@
 
 # AthenAI — Personal AI Work & Meeting Assistant
 
-Aplikasi desktop **Electron** bergaya *monochrome pitch-black studio* dengan arsitektur **2 jendela** (*Main Workspace* + *Dual-Mode Floating Overlay*) untuk latihan wawancara, rapat klien, presentasi, dan asisten real-time berbasis **BYOK (Bring Your Own Key)** atau **Local Offline**.
+Aplikasi desktop **Electron** bergaya *monochrome pitch-black studio* dengan arsitektur **2 jendela** (*Main Workspace* + *Dual-Mode Floating Overlay*) untuk latihan wawancara suara real-time, rapat klien, presentasi, dan asisten rapat langsung berbasis **BYOK (Bring Your Own Key)** atau **100% Local Offline**.
 
-> **Privasi Lokal**: Semua konfigurasi, API key, CV, dan riwayat sesi disimpan **100% lokal** di perangkat masing-masing (`%APPDATA%\athenai\`). Tidak ada server pihak ketiga atau akun berbayar dari aplikasi ini.
+> **Privasi 100% Lokal:** Semua API key, CV, pengaturan, dan riwayat rapat disimpan hanya di perangkat Anda (`%APPDATA%\athenai\`). Tidak ada akun berbayar, tidak ada server perantara, dan kode sumbernya 100% terbuka (lisensi MIT).
 
 ---
 
-## Cara Cepat Mencoba (Windows)
+## Daftar Isi
+- [1. Instalasi Cepat (Windows 10/11)](#1-instalasi-cepat-windows-1011)
+- [2. Cara Mendapatkan & Memasang API Key](#2-cara-mendapatkan--memasang-api-key)
+- [3. Panduan Cara Penggunaan Lengkap](#3-panduan-cara-penggunaan-lengkap)
+  - [A. Upload CV, Job Description & Konteks](#a-upload-cv-job-description--konteks)
+  - [B. Latihan di Voice Studio (Simulasi Suara Real-Time)](#b-latihan-di-voice-studio-simulasi-suara-real-time)
+  - [C. Menggunakan Floating Overlay di Zoom / Meet / Teams](#c-menggunakan-floating-overlay-di-zoom--meet--teams)
+  - [D. Privacy Shield & Ghost Mode (Tersembunyi saat Share Screen)](#d-privacy-shield--ghost-mode-tersembunyi-saat-share-screen)
+  - [E. Meeting History, Ringkasan Otomatis & Scorecard](#e-meeting-history-ringkasan-otomatis--scorecard)
+  - [F. Mode 100% Offline (Tanpa Cloud API)](#f-mode-100-offline-tanpa-cloud-api)
+- [4. Daftar Lengkap Shortcut Global](#4-daftar-lengkap-shortcut-global)
+- [5. Build Installer `.exe` & Pengembangan](#5-build-installer-exe--pengembangan)
+- [6. Lisensi](#6-lisensi)
+
+---
+
+## 1. Instalasi Cepat (Windows 10/11)
 
 ### Prasyarat
-- **Windows 10 / 11** (64-bit)
-- **[Node.js LTS](https://nodejs.org/)** (disarankan v20 atau lebih baru)
-- API key pribadi dari salah satu provider: **Google Gemini** (direkomendasikan — gratis/berbayar di [Google AI Studio](https://aistudio.google.com/apikey)), **Groq**, **OpenAI**, **OpenRouter**, atau **Ollama** lokal.
+- **Windows 10 / 11 (64-bit)**
+- **[Node.js LTS](https://nodejs.org/)** (disarankan v20 atau lebih baru). Jika belum punya, unduh dari situs resminya lalu install seperti biasa (*Next → Next → Finish*).
 
-### Instalasi & Jalankan
+### Langkah Instalasi
+Buka **PowerShell** atau **Command Prompt**, lalu jalankan:
 
 ```powershell
 git clone https://github.com/tlr13/athenai.git
@@ -26,66 +42,130 @@ npm install
 npm start
 ```
 
-### Setup Awal (1 Menit)
-1. Buka tab **AI Providers & Models (BYOK)** di sidebar kiri.
-2. Pilih provider (default: **Google Gemini** + model **`gemini-3.1-flash-lite`** untuk respons < 1 detik) lalu tempel API key Anda.
-3. Klik **Test Connection** untuk memastikan kunci aktif.
-4. *(Opsional)* Buka **My CV & Context** untuk mengunggah CV (`.pdf`, `.docx`, `.txt`, atau foto CV), Job Description, Company Brief, dan Custom Vocabulary.
-5. Mulai **Voice Simulation** (latihan wawancara suara real-time) atau klik **Open Floating Overlay** untuk rapat langsung (Zoom / Google Meet / Teams).
+> **Tidak punya Git?** Klik tombol hijau **Code → Download ZIP** di halaman GitHub ini, ekstrak ke folder pilihan Anda, buka folder tersebut di PowerShell, lalu jalankan `npm install` dan `npm start`.
 
 ---
 
-## Fitur Utama
+## 2. Cara Mendapatkan & Memasang API Key
 
-### 1. Sub-1-Second Natural Copilot & Instant `Ctrl+Q`
-- **Gaya Bicara Manusia Natural**: Jawaban default berbentuk 1 paragraf bicara orang pertama yang langsung nyaman dibaca keras (tanpa *bullet*, tanpa klise AI), merujuk langsung isi CV/profil Anda, dan otomatis mengikuti bahasa lawan bicara.
-- **Toggle `Natural | Bullets` & `Revision`**: Ganti format jawaban atau minta variasi baru dalam 1 klik.
-- **Speculative Pre-Warm Cache**: Setelah lawan bicara berhenti bicara ~0,5 detik, draf jawaban disiapkan diam-diam di latar belakang sehingga menekan **`Ctrl+Q`** menampilkan jawaban secara **instan**.
-- **Predicted Follow-Up Chips (`Q1`, `Q2`, `Q3`)**: Tiga pertanyaan lanjutan kontekstual muncul otomatis di bawah kartu jawaban dan bisa langsung diklik.
+AthenAI membutuhkan **API Key pribadi** (tersedia gratis dari Google AI Studio). Panduan lengkap semua provider (Google Gemini, Groq, OpenAI, OpenRouter, Ollama lokal, & Deepgram) tersedia di:
 
-### 2. AthenAI Voice Studio (Gemini Live Native Audio `<1s`)
-- Simulasi wawancara, rapat klien, sales pitch, presentasi, dan customer service menggunakan **Gemini Live Native Audio (`gemini-live-1`)** — streaming audio 24 kHz PCM *gapless* berlatensi <1 detik, mendukung *barge-in* (bisa menyela AI secara alami), visualizer spektrum audio 60 FPS, *Live Dialogue & Coach*, serta sinkronisasi langsung ke Floating Overlay.
-- Dilengkapi fallback turn-based TTS (`gemini-3.8-flash-lite-tts` / OpenAI TTS / Windows SAPI offline).
+👉 **[Panduan Lengkap Mendapatkan API Key (`docs/API_KEY_GUIDE.md`)](docs/API_KEY_GUIDE.md)**
 
-### 3. Real-Time Word-by-Word Audio Capture & STT
-- Menangkap **System Audio (Windows WASAPI loopback)** + **Mikrofon** secara bersamaan dengan **Mic Echo Guard** (mencegah suara speaker masuk ulang ke mikrofon).
-- Kotak **`SPEAKER DETECTED`** menampilkan kata demi kata secara real-time, lalu 1 klik **Jawab (`Ctrl+Q`)** untuk menjawab akumulasi seluruh kalimat/pertanyaan.
-- Pilihan mesin transkripsi: **Gemini Live Transcribe (`gemini-transcribe-live-1`)**, **Gemini Transcribe 1**, **Deepgram Nova-3**, **OpenAI Realtime**, **Groq Whisper**, atau **Local Whisper ONNX (100% Offline di CPU)**.
-
-### 4. Dual-Mode Floating Overlay & Privacy Shield
-- **Full Feature Mode** & **Simple (`Light`) Mode** yang bisa diubah instan.
-- **Privacy Shield (`setContentProtection`)**: Menyembunyikan jendela Floating Overlay dari tangkapan layar, *screen share* (Zoom/Meet/Teams), dan OBS/rekaman layar (Windows 10/11).
-- **Ghost / Click-Through Mode (`Ctrl+Shift+G`)**: Overlay tetap terlihat namun klik mouse menembus ke jendela di belakangnya.
-- **Region Screen Cropper (`Ctrl+Shift+X`) + Multi-Screenshot Queue**: Potong area layar tertentu dan antrekan hingga 4 tangkapan layar untuk dianalisis bersamaan.
-- **Visual Diagrams (Mermaid)**: Render diagram arsitektur & *flowchart* langsung di dalam Overlay dan Meeting Summary.
-- **Meeting History, Notes & Interview Scorecard**: Simpan transkrip, rangkuman rapat (`.md`), dan penilaian skor wawancara 0–100 secara lokal.
+### Ringkasan Cepat (Google Gemini — 1 Menit, Gratis):
+1. Buka **[aistudio.google.com/apikey](https://aistudio.google.com/apikey)** lalu login dengan akun Google Anda.
+2. Klik **Create API key**, lalu **Copy** kuncinya.
+3. Di aplikasi **AthenAI**, klik menu **AI Providers & Models (BYOK)** di sidebar kiri (atau klik tombol **Panduan API Key** di kanan atas halaman tersebut).
+4. Pastikan **Primary AI Provider** = `Google Gemini` dan **Model Preset** = `Gemini 3.1 Flash-Lite (Sub-1s Ultra Cepat — Rekomendasi)`.
+5. Tempel (*Paste*) API key Anda di kolom **API Key**, lalu klik **Test Connection**.
+6. Jika muncul status hijau **`Connected`**, semua fitur (Copilot `<1 detik`, Voice Studio, Transkrip real-time, dan OCR CV) langsung siap digunakan!
 
 ---
 
-## Global Hotkeys
+## 3. Panduan Cara Penggunaan Lengkap
+
+### A. Upload CV, Job Description & Konteks
+Agar setiap jawaban terdengar natural dan merujuk pengalaman nyata Anda (bukan karangan umum):
+1. Buka tab **My CV & Context** di sidebar kiri (atau klik tombol **Upload CV** di halaman Home).
+2. Seret & lepas (*drag & drop*) file CV Anda (`.pdf`, `.docx`, `.txt`, atau foto `.png`/`.jpg`), atau tempel teks CV secara langsung.
+3. *(Opsional tapi sangat disarankan)* Isi juga:
+   - **Job Description / Meeting Agenda**: detail lowongan atau agenda rapat agar jawaban tepat sasaran.
+   - **Company / Client Brief**: profil singkat perusahaan/klien.
+   - **Custom Vocabulary / Glossary**: daftar istilah teknis, nama produk, atau nama rekan (dipisah koma) agar transkripsi suara mengejanya dengan akurat.
+   - Aktifkan **Long-Term Session Memory** agar AI mengingat konteks dari 3 sesi terakhir Anda.
+
+---
+
+### B. Latihan di Voice Studio (Simulasi Suara Real-Time)
+Cocok untuk berlatih **Job Interview**, **Client Discussion**, **Sales Pitch**, **Presentation Q&A**, atau **Customer Service** sebelum hari-H:
+1. Klik **Start Voice Simulation** di Home (atau sidebar **Voice Simulation**).
+2. Pilih jenis skenario → atur **Bahasa Pewawancara**, **Bahasa Anda**, dan CV yang ingin dipakai.
+3. Pilih mode Floating Overlay (*Full Feature*, *Simple Light*, atau tanpa overlay).
+4. **AthenAI Voice Studio** akan langsung terhubung ke **Gemini Live Native Audio (`gemini-live-1`)**:
+   - AI berbicara alami dengan latensi `<1 detik` (suara bisa diganti di dropdown atas: `Fola`, `Kore`, `Aoede`, `Puck`, dll.).
+   - Mikrofon Anda aktif langsung — **cukup bicara natural** kapan saja (mendukung *barge-in*, Anda bisa memotong pembicaraan AI seperti telepon asli).
+   - Di panel kanan **Live Dialogue & Coach**, klik tombol **`✨ Hint`** pada pertanyaan mana saja untuk mendapat saran jawaban instan, atau ketik jawaban manual di kolom bawah.
+   - Klik **`✨ Copilot Overlay`** di bar atas untuk memunculkan/menyembunyikan Floating Overlay selama latihan.
+5. Klik **■ End & Save** setelah selesai — transkrip otomatis tersimpan ke **Meeting History**.
+
+---
+
+### C. Menggunakan Floating Overlay di Zoom / Meet / Teams
+1. Klik **Launch Overlay HUD** di Home (atau tekan **`Ctrl + Shift + H`** kapan saja).
+2. Pilih mode tampilan:
+   - **Full Feature Mode**: Kartu Q&A lengkap, *Steer AI*, *Screen Snap & Crop*, *Visual Mermaid Diagram*, *Transcript History*, dan *Summary*.
+   - **Simple (`Light`) Mode**: Ringkas dan minim gangguan — hanya mendengarkan, tombol `Jawab (Ctrl+Q)`, Auto-Answer, & Translate.
+3. Klik tombol **Listen** (`Ctrl + Shift + L`) saat rapat dimulai:
+   - AthenAI menangkap **System Audio** (suara lawan bicara dari Zoom/Meet/Teams/Browser via Windows WASAPI) sekaligus **Mikrofon** Anda secara terpisah dengan **Mic Echo Guard** (mencegah suara speaker masuk dobel ke mikrofon).
+   - Setiap kata yang diucapkan lawan bicara langsung tertulis real-time di kotak **`SPEAKER DETECTED`**.
+4. **Mendapatkan Jawaban Instan (`<1 detik` / `⚡ Instant`)**:
+   - Begitu lawan bicara selesai bertanya (~0,5 detik jeda), AthenAI diam-diam menyiapkan draf jawaban di latar belakang hingga muncul lencana **`⚡ Instant Ready`**.
+   - Tekan **`Ctrl + Q`** (atau klik **`⚡ Jawab (Ctrl+Q)`**) untuk langsung menampilkan jawaban di kartu **`SUGGESTED ANSWER`**.
+   - Bahasa jawaban otomatis mengikuti bahasa pertanyaan lawan bicara (walau CV Anda berbahasa Indonesia dan pewawancara bertanya dalam bahasa Inggris).
+5. **Kontrol Cepat di Kartu Jawaban**:
+   - **`Natural | Bullets`**: default **Natural** menghasilkan 1 paragraf bicara orang pertama yang langsung enak dibaca keras (tanpa *bullet* kaku); klik **Bullets** jika ingin poin ringkas untuk diskusi teknis.
+   - **`Revision`**: buat ulang variasi jawaban yang lebih halus/segar.
+   - **Chip `Q1`, `Q2`, `Q3`**: 3 pertanyaan lanjutan kontekstual tepat di bawah kartu jawaban — klik salah satu untuk langsung menyiapkan skrip responsnya.
+   - **Quick Steer Chips**: *Opening greeting*, *Be more concise*, *Give example*, *Ask for time to think*, *Draw diagram*, *Close politely*.
+6. **Analisis Layar (Coding / Slide / Dokumen)**:
+   - Tekan **`Ctrl + Shift + S`** (*Snap*) untuk menangkap layar penuh dan langsung dianalisis AI.
+   - Tekan **`Ctrl + Shift + X`** (*Crop*) untuk memotong area layar tertentu; Anda bisa mengantrekan hingga **4 potongan layar** lalu klik **Analyze All**.
+   - Centang **Diagram** untuk meminta AI menggambar diagram arsitektur/alur interaktif (Mermaid) langsung di dalam Overlay.
+
+---
+
+### D. Privacy Shield & Ghost Mode (Tersembunyi saat Share Screen)
+- **Privacy Shield (`Ctrl + Shift + P`) — Aktif secara default (ikon perisai hijau):**
+  - Menggunakan *Windows Content Protection* (`WDA_EXCLUDEFROMCAPTURE`) sehingga jendela **Floating Overlay** otomatis **tidak muncul** di tangkapan layar (*Snipping Tool / PrintScreen*), *screen share* Zoom / Google Meet / Microsoft Teams, maupun rekaman OBS.
+  - *Tips cek cepat:* tekan `Win + Shift + S` saat Overlay terbuka — Anda akan melihat Overlay menghilang dari tangkapan layar sementara tetap terlihat jelas di mata Anda.
+  - *(Catatan: Privacy Shield berlaku untuk jendela **Floating Overlay**; jendela Dashboard utama sengaja tetap terlihat normal agar mudah dioperasikan.)*
+- **Ghost / Click-Through Mode (`Ctrl + Shift + G`):**
+  - Membuat Overlay tetap melayang dan bisa dibaca, tetapi klik & *scroll* mouse menembus langsung ke aplikasi di belakangnya. Tekan **`Ctrl + Shift + G`** lagi untuk kembali berinteraksi dengan Overlay.
+
+---
+
+### E. Meeting History, Ringkasan Otomatis & Scorecard
+- Setiap sesi *Voice Studio* maupun *Floating Overlay* yang berakhir otomatis tersimpan di menu **Meeting History**.
+- Buka salah satu kartu sesi untuk:
+  - **Generate Meeting Notes**: membuat ringkasan eksekutif, poin diskusi, sinyal kesesuaian/risiko, keputusan, *action items* (`- [ ]`), dan draf email *follow-up*, lalu **Export `.md`**.
+  - **Generate Scorecard**: menilai performa wawancara/rapat Anda (skor `0–100` lengkap dengan metrik kejelasan, struktur STAR, relevansi, kekuatan, dan saran perbaikan).
+
+---
+
+### F. Mode 100% Offline (Tanpa Cloud API)
+Ingin menggunakan AthenAI tanpa mengirim data ke cloud sama sekali?
+1. Install **[Ollama](https://ollama.com/download)** dan jalankan `ollama pull llama3.2`.
+2. Di **AI Providers & Models (BYOK)**, pilih provider `Custom / Ollama` (`http://localhost:11434/v1`).
+3. Pada bagian **Speech-to-Text**, pilih **`Local Whisper ONNX — 100% Offline`** dan klik **Download / Load Local Whisper** (diunduh sekali ke komputer Anda).
+
+---
+
+## 4. Daftar Lengkap Shortcut Global
 
 | Shortcut | Fungsi |
 |---|---|
-| `Ctrl + Q` | Jawab akumulasi pertanyaan terbaru (saat Overlay tampil) |
+| `Ctrl + Q` | Jawab seluruh akumulasi pertanyaan terbaru *(aktif saat Overlay terbuka)* |
 | `Ctrl + Shift + H` | Tampilkan / Sembunyikan Floating Overlay |
-| `Ctrl + Shift + Space` | Saran Jawaban Cepat (Global) |
+| `Ctrl + Shift + Space` | Jawab Cepat (Global) |
 | `Ctrl + Shift + S` | Full Screenshot Q&A |
 | `Ctrl + Shift + X` | Region Screen Cropper (Pilih Area Layar) |
-| `Ctrl + Shift + L` | Toggle Live Audio Capture |
+| `Ctrl + Shift + L` | Toggle Live Audio Capture (Listen) |
 | `Ctrl + Shift + G` | Toggle Ghost / Click-Through Mode |
-| `Ctrl + Shift + P` | Toggle Privacy Shield (Screen-Share Hidden) |
-| `Ctrl + Shift + Panah` | Geser posisi Overlay |
+| `Ctrl + Shift + P` | Toggle Privacy Shield (Tersembunyi dari Share Screen) |
+| `Ctrl + Shift + Panah` | Geser posisi Floating Overlay |
 
 ---
 
-## Perintah Pengembangan & Build `.exe`
+## 5. Build Installer `.exe` & Pengembangan
 
 ```powershell
-npm start          # Jalankan aplikasi
-npm run dev        # Jalankan dengan DevTools terpisah
+npm start          # Jalankan AthenAI
+npm run dev        # Jalankan dengan Chrome DevTools terpisah
 npm run build:win  # Build Windows Installer (NSIS) + Portable .exe di folder dist\
 ```
 
-## Lisensi
+---
 
-[MIT](LICENSE)
+## 6. Lisensi
+
+Proyek ini dirilis dengan lisensi [MIT](LICENSE).

@@ -1,6 +1,9 @@
 import { DualAudioCapture, listAudioInputDevices } from './audio-capture.js';
 import { renderMarkdown, renderMermaidDiagrams } from './markdown.js';
 
+const GITHUB_REPO_URL = 'https://github.com/tlr13/athenai';
+const GITHUB_API_GUIDE_URL = 'https://github.com/tlr13/athenai/blob/main/docs/API_KEY_GUIDE.md';
+
 const api = window.athenAPI;
 const $ = (id) => document.getElementById(id);
 
@@ -177,6 +180,19 @@ function populateProviderForm() {
   $('inpApiKey').value = cfg.apiKeys?.[pId] || '';
   $('inpApiKey').placeholder = pMeta.keyPlaceholder || '';
   $('lblKeyHint').textContent = pMeta.keyHint || '';
+
+  if ($('btnGetProviderKey')) {
+    $('btnGetProviderKey').textContent =
+      pId === 'custom' ? '⬇ Unduh Ollama ↗' : `🔑 Ambil API Key ${pMeta.name.split(' ')[0]} ↗`;
+  }
+  if ($('apiGuideTitle') && $('apiGuideSteps')) {
+    $('apiGuideTitle').textContent =
+      pId === 'custom'
+        ? 'Panduan Cepat: Menjalankan Ollama Lokal (100% Offline Tanpa API Key)'
+        : `Panduan Cepat: Mendapatkan API Key ${pMeta.name}`;
+    const steps = Array.isArray(pMeta.setupSteps) ? pMeta.setupSteps : [];
+    $('apiGuideSteps').innerHTML = steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('');
+  }
 
   const selModel = $('selModel');
   selModel.innerHTML = '';
@@ -1429,8 +1445,11 @@ function wireEvents() {
 
   // Sidebar navigation
   document.querySelectorAll('.nav-item').forEach((btn) => {
-    btn.addEventListener('click', () => navigateTo(btn.dataset.page));
+    btn.addEventListener('click', () => {
+      if (btn.dataset.page) navigateTo(btn.dataset.page);
+    });
   });
+  $('btnSidebarGithubGuide')?.addEventListener('click', () => api.openExternal(GITHUB_REPO_URL));
   $('footerProviderBox').addEventListener('click', () => navigateTo('providers'));
 
   // Create Session CTA (opens Choose Overlay Mode directly)
@@ -1822,6 +1841,23 @@ function wireEvents() {
     $('inpApiKey').type = isText ? 'password' : 'text';
     $('btnToggleKeyVis').textContent = isText ? 'Show' : 'Hide';
   });
+  const openCurrentProviderGuide = () => {
+    const pId = state.config?.provider || 'gemini';
+    const anchor = state.providers[pId]?.guideAnchor || 'google-gemini';
+    api.openExternal(`${GITHUB_API_GUIDE_URL}#${anchor}`);
+  };
+  $('btnGetProviderKey')?.addEventListener('click', () => {
+    const pId = state.config?.provider || 'gemini';
+    const url = state.providers[pId]?.keyUrl || 'https://aistudio.google.com/apikey';
+    api.openExternal(url);
+  });
+  $('btnHelpApiKeyGithub')?.addEventListener('click', openCurrentProviderGuide);
+  $('btnOpenGithubApiGuide')?.addEventListener('click', openCurrentProviderGuide);
+  $('btnGuideApiGithub')?.addEventListener('click', openCurrentProviderGuide);
+  $('btnGuideUsageGithub')?.addEventListener('click', () => api.openExternal(`${GITHUB_REPO_URL}#3-panduan-cara-penggunaan-lengkap`));
+  $('btnBannerApiGuide')?.addEventListener('click', () => api.openExternal(GITHUB_API_GUIDE_URL));
+  $('btnGetDeepgramKey')?.addEventListener('click', () => api.openExternal('https://console.deepgram.com/'));
+  $('btnHelpDeepgramGithub')?.addEventListener('click', () => api.openExternal(`${GITHUB_API_GUIDE_URL}#deepgram`));
   $('inpCustomBaseUrl').addEventListener(
     'input',
     debounce(() => patchConfig({ customBaseUrl: $('inpCustomBaseUrl').value.trim() }), 280)

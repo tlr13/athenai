@@ -153,6 +153,13 @@
                   <span>Settings & Shortcuts</span>
                 </span>
               </button>
+
+              <button id="btnSidebarGithubGuide" class="nav-item" type="button" title="Buka panduan lengkap penggunaan & API Key di GitHub">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+                  <span>Panduan & API Key ↗</span>
+                </span>
+              </button>
             </div>
           </nav>
 
@@ -160,7 +167,7 @@
             <div id="footerProviderBox" class="provider-footer-box" title="Configure AI Provider">
               <div>
                 <div id="footerProviderName" class="provider-footer-title">Google Gemini</div>
-                <div id="footerModelName" class="provider-footer-sub">gemini-helium</div>
+                <div id="footerModelName" class="provider-footer-sub">gemini-3.1-flash-lite</div>
               </div>
               <span id="footerApiDot" class="status-dot warn"></span>
             </div>
@@ -186,9 +193,12 @@
               <div class="card-head">
                 <div>
                   <div class="card-title" style="color: #fde68a">API Key Belum Diatur</div>
-                  <p class="field-hint" style="color: #fcd34d">Masukkan API key pribadi (Google Gemini, Groq, OpenAI, OpenRouter, atau Ollama lokal) untuk mengaktifkan AI & transkripsi.</p>
+                  <p class="field-hint" style="color: #fcd34d">Masukkan API key pribadi (Google Gemini gratis, Groq, OpenAI, OpenRouter, atau Ollama lokal) untuk mengaktifkan AI & transkripsi.</p>
                 </div>
-                <button id="btnBannerSetupApi" class="btn-white">Atur API Key</button>
+                <div style="display: flex; gap: 8px; flex-shrink: 0">
+                  <button id="btnBannerApiGuide" class="btn-dark" title="Buka panduan langkah demi langkah di GitHub">Panduan API Key ↗</button>
+                  <button id="btnBannerSetupApi" class="btn-white">Atur API Key</button>
+                </div>
               </div>
             </div>
 
@@ -206,7 +216,7 @@
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="22" /></svg>
                 </div>
                 <div class="tile-title">AI Voice Simulation</div>
-                <div class="tile-desc">Practice Job Interviews, Client Discussions, Sales Pitches, and Q&A in a live call room with an animated 3D AI interviewer.</div>
+                <div class="tile-desc">Practice Job Interviews, Client Discussions, Sales Pitches, and Q&A in a live Voice Studio room with sub-second native AI audio.</div>
               </div>
 
               <div id="tileUploadCv" class="action-tile">
@@ -410,7 +420,12 @@
                 <h1 class="page-title">AI Providers & Models (BYOK)</h1>
                 <p class="page-sub">Use your own API key (Google Gemini, Groq, OpenAI, OpenRouter, or local Ollama). Stored locally on your machine.</p>
               </div>
-              <button id="btnTestConn" class="btn-white">Test Connection</button>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <button id="btnOpenGithubApiGuide" type="button" class="btn-dark" title="Buka panduan lengkap cara mendapatkan API Key di GitHub">
+                  📖 Panduan GitHub ↗
+                </button>
+                <button id="btnTestConn" class="btn-white">Test Connection</button>
+              </div>
             </div>
 
             <div class="card">
@@ -424,10 +439,18 @@
                   <select id="selModel" class="select"></select>
                 </div>
                 <div class="field full">
-                  <label for="inpApiKey">API Key (<span id="lblProviderName">Google Gemini</span>)</label>
-                  <div style="display: flex; gap: 8px">
-                    <input id="inpApiKey" class="input" type="password" autocomplete="off" />
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap">
+                    <label for="inpApiKey">API Key (<span id="lblProviderName">Google Gemini</span>)</label>
+                    <button id="btnHelpApiKeyGithub" type="button" class="help-link-btn" title="Buka panduan lengkap cara mendapatkan API Key di GitHub">
+                      ? Cara dapat API Key (GitHub) ↗
+                    </button>
+                  </div>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                    <input id="inpApiKey" class="input" style="flex: 1; min-width: 220px" type="password" autocomplete="off" />
                     <button id="btnToggleKeyVis" type="button" class="btn-dark">Show</button>
+                    <button id="btnGetProviderKey" type="button" class="btn-sky-outline" title="Buka halaman resmi pembuatan API Key">
+                      🔑 Ambil API Key ↗
+                    </button>
                   </div>
                   <span id="lblKeyHint" class="field-hint"></span>
                 </div>
@@ -441,6 +464,25 @@
                 </div>
               </div>
               <div id="testResult" class="test-result"></div>
+
+              <!-- IN-APP INTERACTIVE API KEY QUICK GUIDE -->
+              <div class="api-guide-box">
+                <div class="api-guide-head">
+                  <div>
+                    <div id="apiGuideTitle" class="api-guide-title">Panduan Cepat: Mendapatkan API Key Google Gemini</div>
+                    <div class="field-hint">API key Anda disimpan 100% lokal di komputer ini dan tidak pernah dikirim ke server pihak ketiga.</div>
+                  </div>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                    <button id="btnGuideUsageGithub" type="button" class="btn-dark" style="height: 30px; font-size: 11.5px">
+                      📘 Panduan Pakai Lengkap ↗
+                    </button>
+                    <button id="btnGuideApiGithub" type="button" class="btn-sky-outline" style="height: 30px; font-size: 11.5px">
+                      📖 Panduan API Key (GitHub) ↗
+                    </button>
+                  </div>
+                </div>
+                <ol id="apiGuideSteps" class="api-guide-steps"></ol>
+              </div>
             </div>
 
             <div class="card">
@@ -465,10 +507,14 @@
                 </div>
 
                 <div class="field full" id="deepgramKeyField">
-                  <label for="inpDeepgramKey">Deepgram API Key (for Deepgram Nova-3 Real-Time Streaming)</label>
-                  <div style="display: flex; gap: 8px">
-                    <input id="inpDeepgramKey" class="input" type="password" placeholder="dg_..." autocomplete="off" />
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap">
+                    <label for="inpDeepgramKey">Deepgram API Key (for Deepgram Nova-3 Real-Time Streaming)</label>
+                    <button id="btnHelpDeepgramGithub" type="button" class="help-link-btn">? Panduan Deepgram (GitHub) ↗</button>
+                  </div>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                    <input id="inpDeepgramKey" class="input" style="flex: 1; min-width: 220px" type="password" placeholder="dg_..." autocomplete="off" />
                     <button id="btnToggleDgVis" type="button" class="btn-dark">Show</button>
+                    <button id="btnGetDeepgramKey" type="button" class="btn-sky-outline">🔑 Ambil Key ↗</button>
                   </div>
                   <span class="field-hint">Dapatkan di console.deepgram.com (free credit $200 untuk streaming sub-detik & code-switching ID/EN).</span>
                 </div>

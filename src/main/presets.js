@@ -1,10 +1,21 @@
+const GITHUB_REPO_URL = 'https://github.com/tlr13/athenai';
+const GITHUB_API_GUIDE_URL = 'https://github.com/tlr13/athenai/blob/main/docs/API_KEY_GUIDE.md';
+
 const PROVIDERS = {
   gemini: {
     id: 'gemini',
     name: 'Google Gemini',
     badge: 'Native Audio + Vision',
     keyPlaceholder: 'AIzaSy...',
-    keyHint: 'Dapatkan gratis/berbayar di aistudio.google.com/apikey',
+    keyHint: 'Dapatkan gratis/berbayar di aistudio.google.com/apikey — 1 kunci untuk semua fitur (Copilot <1s, Voice Studio & STT).',
+    keyUrl: 'https://aistudio.google.com/apikey',
+    guideAnchor: 'google-gemini',
+    setupSteps: [
+      'Klik tombol "Ambil API Key" untuk membuka aistudio.google.com/apikey dan login dengan akun Google.',
+      'Klik "Create API key" (pilih/buat project baru jika diminta — cukup 1 klik).',
+      'Copy API key yang muncul lalu tempel ke kolom API Key di atas.',
+      'Klik "Test Connection" di kanan atas sampai muncul status hijau Connected.',
+    ],
     defaultModel: 'gemini-3.1-flash-lite',
     models: [
       { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite (Sub-1s Ultra Cepat — Rekomendasi)', vision: true },
@@ -23,7 +34,15 @@ const PROVIDERS = {
     badge: 'Ultra Fast + Whisper',
     baseUrl: 'https://api.groq.com/openai/v1',
     keyPlaceholder: 'gsk_...',
-    keyHint: 'Dapatkan di console.groq.com/keys',
+    keyHint: 'Dapatkan di console.groq.com/keys (tier gratis sangat cepat + Whisper Turbo).',
+    keyUrl: 'https://console.groq.com/keys',
+    guideAnchor: 'groq',
+    setupSteps: [
+      'Buka console.groq.com/keys lalu daftar/login dengan akun Google atau GitHub.',
+      'Klik "Create API Key", beri nama (mis. AthenAI), lalu klik Submit.',
+      'Copy kunci (gsk_...) dan tempel ke kolom API Key di atas.',
+      'Klik "Test Connection" untuk memastikan kunci Groq aktif.',
+    ],
     defaultModel: 'llama-3.3-70b-versatile',
     models: [
       { id: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B Versatile', vision: false },
@@ -42,7 +61,15 @@ const PROVIDERS = {
     badge: 'GPT + Transcribe',
     baseUrl: 'https://api.openai.com/v1',
     keyPlaceholder: 'sk-...',
-    keyHint: 'Dapatkan di platform.openai.com/api-keys',
+    keyHint: 'Dapatkan di platform.openai.com/api-keys (memerlukan saldo API billing OpenAI).',
+    keyUrl: 'https://platform.openai.com/api-keys',
+    guideAnchor: 'openai',
+    setupSteps: [
+      'Buka platform.openai.com/api-keys dan login ke akun OpenAI Platform Anda.',
+      'Pastikan saldo API billing aktif (terpisah dari langganan ChatGPT Plus).',
+      'Klik "+ Create new secret key", salin kunci (sk-...), lalu tempel di kolom atas.',
+      'Klik "Test Connection" untuk memverifikasi koneksi.',
+    ],
     defaultModel: 'gpt-4.1-mini',
     models: [
       { id: 'gpt-4.1-mini', label: 'GPT-4.1 Mini (Cepat & Vision)', vision: true },
@@ -60,7 +87,15 @@ const PROVIDERS = {
     badge: 'Multi-Model Gateway',
     baseUrl: 'https://openrouter.ai/api/v1',
     keyPlaceholder: 'sk-or-v1-...',
-    keyHint: 'Dapatkan di openrouter.ai/keys (atur STT ke Gemini/Groq untuk audio)',
+    keyHint: 'Dapatkan di openrouter.ai/keys (atur Transcription Engine ke Local Whisper / Gemini / Groq untuk audio).',
+    keyUrl: 'https://openrouter.ai/keys',
+    guideAnchor: 'openrouter',
+    setupSteps: [
+      'Buka openrouter.ai/keys lalu login dan klik "Create Key".',
+      'Salin kunci (sk-or-v1-...) lalu tempel ke kolom API Key di atas.',
+      'Atur Transcription Engine di bawah ke "Local Whisper ONNX (Offline)" atau isi key Gemini/Groq untuk audio.',
+      'Klik "Test Connection" untuk mengecek model.',
+    ],
     defaultModel: 'openai/gpt-4.1-mini',
     models: [
       { id: 'openai/gpt-4.1-mini', label: 'OpenAI GPT-4.1 Mini (Vision)', vision: true },
@@ -78,7 +113,15 @@ const PROVIDERS = {
     badge: 'OpenAI-Compatible',
     baseUrl: 'http://localhost:11434/v1',
     keyPlaceholder: 'Opsional (kosongkan untuk Ollama lokal)',
-    keyHint: 'Cocok untuk Ollama, LM Studio, vLLM, atau gateway lokal',
+    keyHint: '100% gratis & offline di laptop sendiri dengan Ollama, LM Studio, atau vLLM.',
+    keyUrl: 'https://ollama.com/download',
+    guideAnchor: 'custom',
+    setupSteps: [
+      'Unduh & pasang Ollama dari ollama.com/download.',
+      'Buka PowerShell lalu jalankan: ollama pull llama3.2',
+      'Biarkan API Key kosong dan pastikan Base URL = http://localhost:11434/v1.',
+      'Pilih "Local Whisper ONNX" di bagian STT untuk mode 100% offline, lalu klik "Test Connection".',
+    ],
     defaultModel: 'llama3.2',
     models: [
       { id: 'llama3.2', label: 'llama3.2 (Ollama)', vision: false },
@@ -356,6 +399,8 @@ const QUESTION_BANK = [
 ];
 
 module.exports = {
+  GITHUB_REPO_URL,
+  GITHUB_API_GUIDE_URL,
   PROVIDERS,
   MODES,
   SIMULATION_TYPES,

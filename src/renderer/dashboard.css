@@ -1922,6 +1922,87 @@ kbd {
   color: var(--white);
 }
 
+/* API Key Help Buttons & In-App Quick Guide */
+.btn-sky-outline {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.1);
+  color: #7dd3fc;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.btn-sky-outline:hover {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.72);
+  color: #ffffff;
+}
+
+.help-link-btn {
+  border: none;
+  background: transparent;
+  color: #38bdf8;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.help-link-btn:hover {
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.api-guide-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.045);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.api-guide-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.api-guide-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e0f2fe;
+}
+
+.api-guide-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #d4d4d8;
+  font-size: 12.5px;
+  line-height: 1.5;
+  user-select: text;
+}
+.api-guide-steps li::marker {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
 /* Toast */
 .toast {
   position: fixed;
