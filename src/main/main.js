@@ -18,12 +18,15 @@ const {
 } = require('electron');
 
 const {
+  DEFAULT_QUICK_STEER_CHIPS,
   loadConfig,
   saveConfig,
   loadSessions,
   upsertSession,
   deleteSession,
   clearSessions,
+  createBackupPayload,
+  applyBackupPayload,
 } = require('./config-store');
 const {
   PROVIDERS,
@@ -581,6 +584,7 @@ function createTray() {
 
 function registerIpcHandlers() {
   ipcMain.handle('app:get-initial-state', () => ({
+    appVersion: app.getVersion(),
     config: appConfig,
     providers: PROVIDERS,
     modes: MODES,
@@ -591,6 +595,7 @@ function registerIpcHandlers() {
     localWhisperModels: LOCAL_WHISPER_MODELS,
     localWhisperStatus: localWhisper.getStatus(),
     defaultSampleProfile: DEFAULT_SAMPLE_PROFILE,
+    defaultQuickSteerChips: DEFAULT_QUICK_STEER_CHIPS,
     questionBank: QUESTION_BANK,
     sessions: loadSessions(),
     overlayState: getOverlayStatePayload(),
@@ -992,6 +997,114 @@ function registerIpcHandlers() {
   ipcMain.handle('shell:open-external', (_event, url) => {
     if (typeof url === 'string' && /^https?:\/\//i.test(url)) shell.openExternal(url);
   });
+
+  // Backup & Restore (.json — API keys stripped for safety)
+  ipcMain.handle('backup:export', async (event) => {
+    const owner = BrowserWindow.fromWebContents(event.sender) || dashboardWindow;
+    const stamp = new Date().toISOString().slice(0, 10);
+    const res = await dialog.showSaveDialog(owner, {
+      title: 'Export AthenAI Backup (Settings, CV, Chips & Meeting History)',
+      defaultPath: `AthenAI-Backup-${stamp}.json`,
+      filters: [{ name: 'JSON Backup', extensions: ['json'] }],
+    });
+    if (res.canceled || !res.filePath) return { saved: false };
+    const payload = createBackupPayload(appConfig, loadSessions());
+    fs.writeFileSync(res.filePath, JSON.stringify(payload, null, 2), 'utf8');
+    return {
+      saved: true,
+      filePath: res.filePath,
+      sessionsCount: payload.sessions.length,
+    };
+  });
+
+  ipcMain.handle('backup:import', async (event) => {
+    const owner = BrowserWindow.fromWebContents(event.sender) || dashboardWindow;
+    const res = await dialog.showOpenDialog(owner, {
+      title: 'Import AthenAI Backup (.json)',
+      properties: ['openFile'],
+      filters: [{ name: 'JSON Backup', extensions: ['json'] }],
+    });
+    if (res.canceled || !res.filePaths.length) return { imported: false };
+    const raw = fs.readFileSync(res.filePaths[0], 'utf8');
+    const parsed = JSON.parse(raw);
+    const applied = applyBackupPayload(appConfig, loadSessions(), parsed);
+    appConfig = applied.config;
+    broadcastAll('config:updated', appConfig);
+    broadcastAll('sessions:updated', applied.sessions);
+    return {
+      imported: true,
+      sessionsCount: applied.importedSessionsCount,
+      profileRestored: applied.profileRestored,
+      config: appConfig,
+      sessions: applied.sessions,
+    };
+  });
+
+  // Lightweight GitHub Version / Update Checker
+  ipcMain.handle('app:check-updates', async () => {
+    const currentVersion = app.getVersion();
+    const parseSemver = (v) =>
+      String(v || '0.0.0')
+        .replace(/^v/i, '')
+        .split('-')[0]
+        .split('.')
+        .map((n) => parseInt(n, 10) || 0);
+    const isNewer = (latest, current) => {
+      const a = parseSemver(latest);
+      const b = parseSemver(current);
+      for (let i = 0; i < 3; i++) {
+        if ((a[i] || 0) > (b[i] || 0)) return true;
+        if ((a[i] || 0) < (b[i] || 0)) return false;
+      }
+      return false;
+    };
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    try {
+      // 1. Check GitHub Releases API first
+      const relResp = await fetch('https://api.github.com/repos/tlr13/athenai/releases/latest', {
+        signal: ctrl.signal,
+        headers: { 'User-Agent': `AthenAI/${currentVersion}`, Accept: 'application/vnd.github+json' },
+      });
+      if (relResp.ok) {
+        const rel = await relResp.json();
+        const latestVersion = String(rel.tag_name || '').replace(/^v/i, '').trim() || currentVersion;
+        clearTimeout(timer);
+        return {
+          ok: true,
+          currentVersion,
+          latestVersion,
+          hasUpdate: isNewer(latestVersion, currentVersion),
+          releaseUrl: rel.html_url || 'https://github.com/tlr13/athenai/releases',
+          releaseName: rel.name || `v${latestVersion}`,
+        };
+      }
+
+      // 2. Fallback: check package.json on main branch (works before first GitHub Release tag)
+      const pkgResp = await fetch('https://raw.githubusercontent.com/tlr13/athenai/main/package.json', {
+        signal: ctrl.signal,
+        headers: { 'User-Agent': `AthenAI/${currentVersion}` },
+      });
+      clearTimeout(timer);
+      if (pkgResp.ok) {
+        const pkg = await pkgResp.json();
+        const latestVersion = String(pkg.version || currentVersion).trim();
+        return {
+          ok: true,
+          currentVersion,
+          latestVersion,
+          hasUpdate: isNewer(latestVersion, currentVersion),
+          releaseUrl: 'https://github.com/tlr13/athenai',
+          releaseName: `v${latestVersion}`,
+        };
+      }
+      return { ok: false, currentVersion, message: 'Tidak dapat menghubungi GitHub saat ini.' };
+    } catch (_) {
+      clearTimeout(timer);
+      return { ok: false, currentVersion, message: 'Tidak dapat memeriksa update (periksa koneksi internet).' };
+    }
+  });
 }
 
 async function runSmokeTest() {
@@ -1014,6 +1127,11 @@ async function runSmokeTest() {
     hasVocabField: Boolean(document.getElementById('txtCustomVocab')),
     hasMicSelect: Boolean(document.getElementById('selMicDevice')),
     hasLocalWhisperBtn: Boolean(document.getElementById('btnPreloadWhisper')),
+    hasSetupWizard: Boolean(document.getElementById('onbStep1') && document.getElementById('onbStep2') && document.getElementById('onbStep3')),
+    hasMicTestBtn: Boolean(document.getElementById('btnTestMicSettings')),
+    hasBackupBtns: Boolean(document.getElementById('btnExportBackup') && document.getElementById('btnImportBackup')),
+    hasChipsEditor: Boolean(document.getElementById('steerChipsEditorList') && document.getElementById('btnAddSteerChip')),
+    hasUpdateCheck: Boolean(document.getElementById('btnCheckUpdates')),
   }))()`);
 
   createOrShowOverlayWindow({ mode: 'full' });
@@ -1028,6 +1146,9 @@ async function runSmokeTest() {
     hasCropBtn: Boolean(document.getElementById('btnCropScreen')),
     hasDiagramToggle: Boolean(document.getElementById('chkDrawDiagram')),
     hasInterimStrip: Boolean(document.getElementById('interimStrip')),
+    hasFontControls: Boolean(document.getElementById('btnFontDec') && document.getElementById('btnFontInc')),
+    hasAutoScroll: Boolean(document.getElementById('btnAutoScroll')),
+    renderedSteerChips: document.querySelectorAll('#steerChipsContainer .steer-chip').length,
   }))()`);
 
   console.log('SMOKE_DASHBOARD:', JSON.stringify(dashProbe));
@@ -1038,9 +1159,17 @@ async function runSmokeTest() {
     !dashProbe.hasAthenAPI ||
     !dashProbe.hasMermaid ||
     !dashProbe.hasJdField ||
+    !dashProbe.hasSetupWizard ||
+    !dashProbe.hasMicTestBtn ||
+    !dashProbe.hasBackupBtns ||
+    !dashProbe.hasChipsEditor ||
+    !dashProbe.hasUpdateCheck ||
     !ovProbe.hasAthenAPI ||
     !ovProbe.hasMermaid ||
-    !ovProbe.hasCropBtn
+    !ovProbe.hasCropBtn ||
+    !ovProbe.hasFontControls ||
+    !ovProbe.hasAutoScroll ||
+    ovProbe.renderedSteerChips < 2
   ) {
     console.error('SMOKE_ERRORS:', JSON.stringify(errors));
     app.exit(1);

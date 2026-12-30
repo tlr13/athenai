@@ -8,6 +8,7 @@ const api = window.athenAPI;
 const $ = (id) => document.getElementById(id);
 
 const state = {
+  appVersion: '1.0.0',
   config: null,
   providers: {},
   modes: {},
@@ -17,6 +18,7 @@ const state = {
   sttLanguages: [],
   localWhisperModels: [],
   defaultSampleProfile: '',
+  defaultQuickSteerChips: [],
   questionBank: [],
   sessions: [],
   overlayState: { open: false, overlayMode: 'full' },
@@ -28,7 +30,8 @@ const state = {
   historySearch: '',
   qbFilter: 'All',
   activeDetailSessionId: null,
-  onbChoice: 'explore',
+  onbStep: 1,
+  latestReleaseUrl: '',
 
   // Active Voice Simulation state
   sim: {
@@ -116,6 +119,9 @@ function closeModal(id) {
 }
 
 function navigateTo(pageId) {
+  if (state.activePage === 'settings' && pageId !== 'settings') {
+    micTester.stop();
+  }
   state.activePage = pageId;
   document.querySelectorAll('.nav-item').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.page === pageId);
@@ -126,6 +132,234 @@ function navigateTo(pageId) {
   if (pageId === 'history') renderHistoryPage();
   if (pageId === 'scorecard') renderScorecardPage();
   if (pageId === 'questions') renderQuestionBank();
+  if (pageId === 'settings') renderSteerChipsEditor();
+}
+
+// ==================== LIVE MIC TEST METER (SETTINGS & ONBOARDING) ====================
+const micTester = {
+  active: false,
+  target: null,
+  stream: null,
+  ctx: null,
+  raf: null,
+  peakHit: false,
+
+  async toggle(target) {
+    if (this.active && this.target === target) {
+      this.stop();
+      return;
+    }
+    this.stop();
+    await this.start(target);
+  },
+
+  async start(target) {
+    const isOnb = target === 'onboarding';
+    const btn = $(isOnb ? 'btnOnbTestMic' : 'btnTestMicSettings');
+    const fill = $(isOnb ? 'onbMicVuFill' : 'settingsMicVuFill');
+    const status = $(isOnb ? 'onbMicStatus' : 'settingsMicStatus');
+    const deviceId = $(isOnb ? 'onbMicSelect' : 'selMicDevice')?.value || '';
+
+    try {
+      const constraints = deviceId ? { audio: { deviceId: { exact: deviceId } }, video: false } : { audio: true, video: false };
+      this.stream = await navigator.mediaDevices.getUserMedia(constraints);
+      this.ctx = new AudioContext();
+      const src = this.ctx.createMediaStreamSource(this.stream);
+      const analyser = this.ctx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+
+      const data = new Float32Array(analyser.fftSize);
+      this.active = true;
+      this.target = target;
+      this.peakHit = false;
+      if (btn) btn.textContent = '⏹ Stop Tes Mic';
+      if (status) {
+        status.classList.remove('live-ok');
+        status.textContent = 'Mendengarkan... coba ucapkan "Halo tes 1 2 3"';
+      }
+
+      const tick = () => {
+        if (!this.active) return;
+        analyser.getFloatTimeDomainData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+        const rms = Math.sqrt(sum / data.length);
+        const pct = Math.min(100, Math.round(rms * 460));
+        if (fill) fill.style.width = `${pct}%`;
+
+        if (rms > 0.018 && !this.peakHit) {
+          this.peakHit = true;
+          if (status) {
+            status.classList.add('live-ok');
+            status.textContent = '✓ Mikrofon aktif & suara terdeteksi jelas!';
+          }
+        }
+        this.raf = requestAnimationFrame(tick);
+      };
+      this.raf = requestAnimationFrame(tick);
+    } catch (err) {
+      this.stop();
+      if (status) {
+        status.classList.remove('live-ok');
+        status.textContent = `Gagal mengakses mikrofon: ${err.message}`;
+      }
+      showToast('Izin mikrofon ditolak atau perangkat tidak ditemukan', 3200);
+    }
+  },
+
+  stop() {
+    this.active = false;
+    cancelAnimationFrame(this.raf);
+    this.raf = null;
+    if (this.stream) {
+      this.stream.getTracks().forEach((t) => t.stop());
+      this.stream = null;
+    }
+    if (this.ctx) {
+      this.ctx.close().catch(() => {});
+      this.ctx = null;
+    }
+    for (const [btnId, fillId, statusId, defBtn] of [
+      ['btnOnbTestMic', 'onbMicVuFill', 'onbMicStatus', '🎙 Mulai Tes Mic'],
+      ['btnTestMicSettings', 'settingsMicVuFill', 'settingsMicStatus', '🎙 Test Mic Live'],
+    ]) {
+      if ($(btnId)) $(btnId).textContent = defBtn;
+      if ($(fillId)) $(fillId).style.width = '0%';
+      if ($(statusId) && !this.peakHit && this.target === (btnId === 'btnOnbTestMic' ? 'onboarding' : 'settings')) {
+        $(statusId).classList.remove('live-ok');
+        $(statusId).textContent = 'Tes dihentikan.';
+      }
+    }
+    this.target = null;
+  },
+};
+
+// ==================== 3-STEP ONBOARDING WIZARD ====================
+function syncOnboardingProviderFields() {
+  const pId = $('onbProvider')?.value || state.config?.provider || 'gemini';
+  const pMeta = state.providers[pId] || state.providers.gemini;
+  if (!pMeta) return;
+  $('onbApiKey').value = state.config?.apiKeys?.[pId] || '';
+  $('onbApiKey').placeholder = pMeta.keyPlaceholder || '';
+  $('btnOnbGetKey').textContent =
+    pId === 'custom' ? '⬇ Unduh Ollama ↗' : `🔑 Ambil API Key ${pMeta.name.split(' ')[0]} ↗`;
+  $('onbTestResult').className = 'test-result';
+  $('onbTestResult').textContent = '';
+}
+
+function setOnboardingStep(step) {
+  const clamped = Math.min(3, Math.max(1, Number(step) || 1));
+  if (state.onbStep === 2 && clamped !== 2) micTester.stop();
+  state.onbStep = clamped;
+  for (let i = 1; i <= 3; i++) {
+    $(`onbStep${i}`)?.classList.toggle('active', i === clamped);
+  }
+  document.querySelectorAll('.onb-step-pill').forEach((pill) => {
+    const n = Number(pill.dataset.onbStep);
+    pill.classList.toggle('active', n === clamped);
+    pill.classList.toggle('done', n < clamped);
+  });
+}
+
+function openOnboardingWizard(step = 1) {
+  const sel = $('onbProvider');
+  if (sel && !sel.options.length) {
+    for (const p of Object.values(state.providers)) {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = `${p.name} — ${p.badge}`;
+      sel.appendChild(opt);
+    }
+  }
+  if (sel) sel.value = state.config?.provider || 'gemini';
+  syncOnboardingProviderFields();
+  if ($('chkOnbPrivacy')) $('chkOnbPrivacy').checked = state.config?.privacyMode !== false;
+  if ($('txtOnbCv')) $('txtOnbCv').value = state.config?.userProfile || '';
+  if ($('onbLangSelect')) $('onbLangSelect').value = state.config?.uiLanguage || 'id';
+  setOnboardingStep(step);
+  $('onboardingView').classList.add('visible');
+}
+
+// ==================== CUSTOM QUICK STEER CHIPS EDITOR ====================
+function getActiveSteerChips() {
+  const list = state.config?.quickSteerChips;
+  if (Array.isArray(list) && list.length) return list;
+  return state.defaultQuickSteerChips || [];
+}
+
+function renderSteerChipsEditor() {
+  const el = $('steerChipsEditorList');
+  if (!el) return;
+  const chips = getActiveSteerChips();
+  if (!chips.length) {
+    el.innerHTML = '<div class="field-hint">Belum ada Quick Steer Chip. Tambahkan di bawah atau klik Reset Default.</div>';
+    return;
+  }
+  el.innerHTML = chips
+    .map(
+      (c, idx) => `
+      <div class="chip-editor-item">
+        <div class="chip-editor-meta">
+          <div class="chip-editor-label">
+            <span>${escapeHtml(c.label)}</span>
+            ${c.drawDiagram ? '<span class="badge-pill" style="font-size:10px">Mermaid Diagram</span>' : ''}
+          </div>
+          <div class="chip-editor-prompt">${escapeHtml(c.prompt)}</div>
+        </div>
+        <button type="button" class="btn-dark danger" style="height:28px;padding:0 9px;font-size:11px" data-del-chip="${idx}" title="Hapus chip">Hapus</button>
+      </div>`
+    )
+    .join('');
+}
+
+// ==================== UPDATE CHECKER ====================
+async function runUpdateCheck({ silent = false } = {}) {
+  const btn = $('btnCheckUpdates');
+  const statusEl = $('updateStatusText');
+  const openBtn = $('btnOpenReleaseUrl');
+  const pill = $('sidebarUpdatePill');
+
+  if (!silent && btn) {
+    btn.disabled = true;
+    btn.textContent = 'Memeriksa...';
+  }
+  if (!silent && statusEl) {
+    statusEl.textContent = 'Menghubungi GitHub...';
+    statusEl.style.color = '';
+  }
+
+  try {
+    const res = await api.checkForUpdates();
+    if (!res?.ok) {
+      if (!silent && statusEl) statusEl.textContent = res?.message || 'Tidak dapat memeriksa pembaruan.';
+      return;
+    }
+    if (res.hasUpdate) {
+      state.latestReleaseUrl = res.releaseUrl || GITHUB_REPO_URL;
+      if (statusEl) {
+        statusEl.textContent = `Versi baru tersedia: v${res.latestVersion} (saat ini v${res.currentVersion})`;
+        statusEl.style.color = '#7dd3fc';
+      }
+      if (openBtn) openBtn.style.display = 'inline-flex';
+      if (pill) {
+        pill.textContent = `⬆ Update v${res.latestVersion} tersedia ↗`;
+        pill.style.display = 'block';
+      }
+    } else {
+      if (statusEl) {
+        statusEl.textContent = `✓ AthenAI v${res.currentVersion} sudah versi terbaru.`;
+        statusEl.style.color = '#6ee7b7';
+      }
+      if (openBtn) openBtn.style.display = 'none';
+      if (pill) pill.style.display = 'none';
+    }
+  } finally {
+    if (!silent && btn) {
+      btn.disabled = false;
+      btn.textContent = '🔄 Check for Updates';
+    }
+  }
 }
 
 // ==================== SYNC UI ====================
@@ -316,10 +550,12 @@ function populateControls() {
   renderHistoryPage();
   renderQuestionBank();
   renderScorecardPage();
+  renderSteerChipsEditor();
+  if ($('lblAppVersion')) $('lblAppVersion').textContent = `v${state.appVersion}`;
   syncGlobalUI();
 
   if (!cfg.onboardingDone) {
-    $('onboardingView').classList.add('visible');
+    openOnboardingWizard(1);
   }
 }
 
@@ -1417,24 +1653,93 @@ function wireEvents() {
   $('btnWinMax').addEventListener('click', () => api.winToggleMaximize());
   $('btnWinClose').addEventListener('click', () => api.winClose());
 
-  // Onboarding
-  $('onbOptGuide').addEventListener('click', () => {
-    state.onbChoice = 'guide';
-    $('onbOptGuide').classList.add('selected');
-    $('onbOptExplore').classList.remove('selected');
+  // 3-Step Onboarding Wizard
+  document.querySelectorAll('.onb-step-pill').forEach((pill) => {
+    pill.addEventListener('click', () => setOnboardingStep(Number(pill.dataset.onbStep)));
   });
-  $('onbOptExplore').addEventListener('click', () => {
-    state.onbChoice = 'explore';
-    $('onbOptExplore').classList.add('selected');
-    $('onbOptGuide').classList.remove('selected');
+  $('onbProvider')?.addEventListener('change', async () => {
+    await patchConfig({ provider: $('onbProvider').value });
+    populateProviderForm();
+    syncOnboardingProviderFields();
   });
-  $('btnOnbEnter').addEventListener('click', async () => {
-    await patchConfig({ onboardingDone: true, uiLanguage: $('onbLangSelect').value });
-    $('onboardingView').classList.remove('visible');
-    if (state.onbChoice === 'guide') {
-      openModal('modalGuidedCv');
+  $('onbApiKey')?.addEventListener(
+    'input',
+    debounce(async () => {
+      const pId = $('onbProvider').value || state.config.provider;
+      await patchConfig({ apiKeys: { ...state.config.apiKeys, [pId]: $('onbApiKey').value.trim() } });
+      populateProviderForm();
+    }, 250)
+  );
+  $('btnOnbToggleKey')?.addEventListener('click', () => {
+    const isText = $('onbApiKey').type === 'text';
+    $('onbApiKey').type = isText ? 'password' : 'text';
+    $('btnOnbToggleKey').textContent = isText ? 'Show' : 'Hide';
+  });
+  $('btnOnbGetKey')?.addEventListener('click', () => {
+    const pId = $('onbProvider').value || 'gemini';
+    api.openExternal(state.providers[pId]?.keyUrl || 'https://aistudio.google.com/apikey');
+  });
+  $('btnOnbGuideGithub')?.addEventListener('click', () => {
+    const pId = $('onbProvider').value || 'gemini';
+    const anchor = state.providers[pId]?.guideAnchor || 'google-gemini';
+    api.openExternal(`${GITHUB_API_GUIDE_URL}#${anchor}`);
+  });
+  $('btnOnbTestKey')?.addEventListener('click', async () => {
+    const pId = $('onbProvider').value || 'gemini';
+    await patchConfig({
+      provider: pId,
+      apiKeys: { ...state.config.apiKeys, [pId]: $('onbApiKey').value.trim() },
+    });
+    populateProviderForm();
+    const btn = $('btnOnbTestKey');
+    btn.disabled = true;
+    btn.textContent = 'Testing...';
+    const res = await api.testConnection(state.config);
+    $('onbTestResult').className = `test-result ${res.ok ? 'ok' : 'fail'}`;
+    $('onbTestResult').textContent = res.message;
+    btn.disabled = false;
+    btn.textContent = 'Test Connection';
+  });
+  $('btnOnbNext1')?.addEventListener('click', () => setOnboardingStep(2));
+  $('btnOnbBack2')?.addEventListener('click', () => setOnboardingStep(1));
+  $('btnOnbNext2')?.addEventListener('click', () => setOnboardingStep(3));
+  $('btnOnbBack3')?.addEventListener('click', () => setOnboardingStep(2));
+  $('onbMicSelect')?.addEventListener('change', async () => {
+    await patchConfig({ selectedMicId: $('onbMicSelect').value });
+    if ($('selMicDevice')) $('selMicDevice').value = $('onbMicSelect').value;
+    if (micTester.active && micTester.target === 'onboarding') {
+      micTester.stop();
+      micTester.start('onboarding');
     }
   });
+  $('btnOnbTestMic')?.addEventListener('click', () => micTester.toggle('onboarding'));
+  $('chkOnbPrivacy')?.addEventListener('change', () => api.setPrivacyMode($('chkOnbPrivacy').checked));
+  $('btnOnbUploadCv')?.addEventListener('click', async () => {
+    await triggerNativeCvUpload();
+    if ($('txtOnbCv')) $('txtOnbCv').value = state.config.userProfile || '';
+  });
+  $('btnOnbSampleCv')?.addEventListener('click', async () => {
+    $('txtOnbCv').value = state.defaultSampleProfile;
+    $('txtCvPage').value = state.defaultSampleProfile;
+    await patchConfig({ userProfile: state.defaultSampleProfile, profileFileName: 'Profil_Default.txt' });
+    showToast('Profil contoh dimuat');
+  });
+  const finishOnboarding = async () => {
+    micTester.stop();
+    const cvVal = ($('txtOnbCv')?.value || '').trim();
+    const updates = { onboardingDone: true, uiLanguage: $('onbLangSelect')?.value || 'id' };
+    if (cvVal) {
+      updates.userProfile = cvVal;
+      if ($('txtCvPage')) $('txtCvPage').value = cvVal;
+    }
+    await patchConfig(updates);
+    $('onboardingView').classList.remove('visible');
+    showToast('Selamat datang di AthenAI!');
+  };
+  $('btnOnbSkip')?.addEventListener('click', finishOnboarding);
+  $('btnOnbFinish')?.addEventListener('click', finishOnboarding);
+  $('btnRerunOnboarding')?.addEventListener('click', () => openOnboardingWizard(1));
+  $('sidebarUpdatePill')?.addEventListener('click', () => api.openExternal(state.latestReleaseUrl || GITHUB_REPO_URL));
 
   // Guided CV modal
   $('btnGuidedUploadCv').addEventListener('click', () => {
@@ -1910,11 +2215,87 @@ function wireEvents() {
     }
   });
 
-  $('selMicDevice').addEventListener('change', () => patchConfig({ selectedMicId: $('selMicDevice').value }));
+  $('selMicDevice').addEventListener('change', async () => {
+    await patchConfig({ selectedMicId: $('selMicDevice').value });
+    if ($('onbMicSelect')) $('onbMicSelect').value = $('selMicDevice').value;
+    if (micTester.active && micTester.target === 'settings') {
+      micTester.stop();
+      micTester.start('settings');
+    }
+  });
+  $('btnTestMicSettings')?.addEventListener('click', () => micTester.toggle('settings'));
   $('btnRefreshMics').addEventListener('click', async () => {
     await refreshAudioDevices();
     showToast('Audio devices refreshed');
   });
+
+  // Custom Quick Steer Chips Editor
+  $('steerChipsEditorList')?.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-del-chip]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.delChip);
+    const next = getActiveSteerChips().filter((_, i) => i !== idx);
+    await patchConfig({ quickSteerChips: next });
+    renderSteerChipsEditor();
+    showToast('Quick Steer chip dihapus');
+  });
+  $('btnAddSteerChip')?.addEventListener('click', async () => {
+    const label = ($('inpNewChipLabel').value || '').trim();
+    const prompt = ($('inpNewChipPrompt').value || '').trim();
+    const drawDiagram = Boolean($('chkNewChipDiagram')?.checked);
+    if (!label || !prompt) {
+      showToast('Isi Label dan Instruksi AI terlebih dahulu');
+      return;
+    }
+    const current = [...getActiveSteerChips()];
+    if (current.length >= 12) {
+      showToast('Maksimal 12 Quick Steer chips (hapus salah satu dulu)');
+      return;
+    }
+    current.push({ id: `chip_${Date.now()}`, label, prompt, drawDiagram });
+    await patchConfig({ quickSteerChips: current });
+    $('inpNewChipLabel').value = '';
+    $('inpNewChipPrompt').value = '';
+    if ($('chkNewChipDiagram')) $('chkNewChipDiagram').checked = false;
+    renderSteerChipsEditor();
+    showToast(`Chip "${label}" ditambahkan ke Overlay!`);
+  });
+  $('btnResetSteerChips')?.addEventListener('click', async () => {
+    await patchConfig({ quickSteerChips: structuredClone(state.defaultQuickSteerChips) });
+    renderSteerChipsEditor();
+    showToast('Quick Steer chips direset ke default');
+  });
+
+  // Backup & Restore (.json without API keys)
+  $('btnExportBackup')?.addEventListener('click', async () => {
+    try {
+      const res = await api.exportBackup();
+      if (!res?.saved) return;
+      $('backupStatusText').textContent = `✓ Backup tersimpan (${res.sessionsCount} sesi, tanpa API key).`;
+      $('backupStatusText').style.color = '#6ee7b7';
+      showToast('Backup .json berhasil diekspor');
+    } catch (err) {
+      showToast(`Gagal ekspor: ${err.message}`, 3600);
+    }
+  });
+  $('btnImportBackup')?.addEventListener('click', async () => {
+    try {
+      const res = await api.importBackup();
+      if (!res?.imported) return;
+      state.config = res.config;
+      state.sessions = res.sessions || state.sessions;
+      populateControls();
+      $('backupStatusText').textContent = `✓ Backup dipulihkan (${res.sessionsCount} sesi; API key lokal tetap aman).`;
+      $('backupStatusText').style.color = '#6ee7b7';
+      showToast('Backup berhasil dipulihkan!');
+    } catch (err) {
+      showToast(`Gagal impor backup: ${err.message}`, 3800);
+    }
+  });
+
+  // Check for Updates
+  $('btnCheckUpdates')?.addEventListener('click', () => runUpdateCheck({ silent: false }));
+  $('btnOpenReleaseUrl')?.addEventListener('click', () => api.openExternal(state.latestReleaseUrl || GITHUB_REPO_URL));
   $('chkEchoGuard').addEventListener('change', () => patchConfig({ echoGuardEnabled: $('chkEchoGuard').checked }));
   $('chkSmartAuto').addEventListener('change', () => patchConfig({ smartAutoAnswer: $('chkSmartAuto').checked }));
   $('chkDrawDiagramDefault').addEventListener('change', () =>
@@ -2086,18 +2467,20 @@ function renderLocalWhisperStatus(st) {
 }
 
 async function refreshAudioDevices() {
-  const sel = $('selMicDevice');
-  if (!sel) return;
+  const selects = [$('selMicDevice'), $('onbMicSelect')].filter(Boolean);
+  if (!selects.length) return;
   const devices = await listAudioInputDevices();
   const current = state.config?.selectedMicId || '';
-  sel.innerHTML = '<option value="">System Default Microphone</option>';
-  for (const d of devices) {
-    const opt = document.createElement('option');
-    opt.value = d.deviceId;
-    opt.textContent = d.label;
-    sel.appendChild(opt);
+  for (const sel of selects) {
+    sel.innerHTML = '<option value="">System Default Microphone</option>';
+    for (const d of devices) {
+      const opt = document.createElement('option');
+      opt.value = d.deviceId;
+      opt.textContent = d.label;
+      sel.appendChild(opt);
+    }
+    sel.value = devices.some((d) => d.deviceId === current) ? current : '';
   }
-  sel.value = devices.some((d) => d.deviceId === current) ? current : '';
 }
 
 async function gradeSession(session, btn) {
@@ -2124,6 +2507,7 @@ async function gradeSession(session, btn) {
 
 async function init() {
   const initial = await api.getInitialState();
+  state.appVersion = initial.appVersion || '1.0.0';
   state.config = initial.config;
   state.providers = initial.providers;
   state.modes = initial.modes;
@@ -2133,6 +2517,7 @@ async function init() {
   state.sttLanguages = initial.sttLanguages;
   state.localWhisperModels = initial.localWhisperModels || [];
   state.defaultSampleProfile = initial.defaultSampleProfile;
+  state.defaultQuickSteerChips = initial.defaultQuickSteerChips || [];
   state.questionBank = initial.questionBank;
   state.sessions = initial.sessions || [];
   state.overlayState = initial.overlayState || { open: false, overlayMode: 'full' };
@@ -2141,6 +2526,9 @@ async function init() {
   renderLocalWhisperStatus(initial.localWhisperStatus);
   await refreshAudioDevices();
   wireEvents();
+
+  // Non-intrusive background update check (only shows subtle sidebar pill if newer release exists)
+  setTimeout(() => runUpdateCheck({ silent: true }), 2500);
 }
 
 init();

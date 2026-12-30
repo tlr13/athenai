@@ -76,10 +76,13 @@ contextBridge.exposeInMainWorld('athenAPI', {
   pushLiveUtterance: (entry) => ipcRenderer.invoke('live:push-utterance', entry),
   pushLiveInterim: (payload) => ipcRenderer.invoke('live:push-interim', payload),
 
-  // Files & clipboard
+  // Files, backup, updates & clipboard
   uploadCvFile: () => ipcRenderer.invoke('file:upload-cv'),
   parseDroppedCvFile: (payload) => ipcRenderer.invoke('file:parse-dropped-cv', payload),
   exportNotesMarkdown: (content) => ipcRenderer.invoke('file:export-notes', content),
+  exportBackup: () => ipcRenderer.invoke('backup:export'),
+  importBackup: () => ipcRenderer.invoke('backup:import'),
+  checkForUpdates: () => ipcRenderer.invoke('app:check-updates'),
   copyText: (text) => ipcRenderer.invoke('clipboard:write', text),
   openExternal: (url) => ipcRenderer.invoke('shell:open-external', url),
 

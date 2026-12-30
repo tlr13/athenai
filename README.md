@@ -101,12 +101,18 @@ Cocok untuk berlatih **Job Interview**, **Client Discussion**, **Sales Pitch**, 
    - Begitu lawan bicara selesai bertanya (~0,5 detik jeda), AthenAI diam-diam menyiapkan draf jawaban di latar belakang hingga muncul lencana **`⚡ Instant Ready`**.
    - Tekan **`Ctrl + Q`** (atau klik **`⚡ Jawab (Ctrl+Q)`**) untuk langsung menampilkan jawaban di kartu **`SUGGESTED ANSWER`**.
    - Bahasa jawaban otomatis mengikuti bahasa pertanyaan lawan bicara (walau CV Anda berbahasa Indonesia dan pewawancara bertanya dalam bahasa Inggris).
-5. **Kontrol Cepat di Kartu Jawaban**:
+5. **Kontrol Cepat di Kartu Jawaban & Teleprompter**:
+   - **`A-` / `A+` & `Scroll 1x / 1.5x / 2x`**: atur ukuran teks dan aktifkan *Teleprompter Auto-Scroll* langsung di bar Floating Overlay (otomatis jeda saat mouse diarahkan/di-scroll manual) agar mata tetap sejajar kamera.
    - **`Natural | Bullets`**: default **Natural** menghasilkan 1 paragraf bicara orang pertama yang langsung enak dibaca keras (tanpa *bullet* kaku); klik **Bullets** jika ingin poin ringkas untuk diskusi teknis.
    - **`Revision`**: buat ulang variasi jawaban yang lebih halus/segar.
    - **Chip `Q1`, `Q2`, `Q3`**: 3 pertanyaan lanjutan kontekstual tepat di bawah kartu jawaban — klik salah satu untuk langsung menyiapkan skrip responsnya.
-   - **Quick Steer Chips**: *Opening greeting*, *Be more concise*, *Give example*, *Ask for time to think*, *Draw diagram*, *Close politely*.
-6. **Analisis Layar (Coding / Slide / Dokumen)**:
+   - **Custom Quick Steer Chips (`✎ Edit`)**: tombol cepat di bawah Overlay bisa ditambah, diubah, atau dihapus sendiri dari menu **Settings & Shortcuts**.
+6. **Setup Wizard, Live Mic Test, Backup `.json`, & Cek Update**:
+   - **Onboarding Wizard 3 Langkah** saat pertama kali buka (Pasang API Key → Live Tes Mikrofon + Privacy Shield → Upload CV) — dapat dibuka ulang kapan saja lewat **Settings → Setup Wizard**.
+   - **Live Mic Test VU Meter** di *Settings* untuk menguji mikrofon sebelum rapat dimulai.
+   - **Export / Import Backup (`.json`)** untuk memindahkan CV, Custom Chips, Pengaturan & Meeting History antar komputer *(API Key sengaja tidak ikut diekspor demi keamanan)*.
+   - **Check for Updates** untuk memeriksa rilis terbaru AthenAI di GitHub.
+7. **Analisis Layar (Coding / Slide / Dokumen)**:
    - Tekan **`Ctrl + Shift + S`** (*Snap*) untuk menangkap layar penuh dan langsung dianalisis AI.
    - Tekan **`Ctrl + Shift + X`** (*Crop*) untuk memotong area layar tertentu; Anda bisa mengantrekan hingga **4 potongan layar** lalu klik **Analyze All**.
    - Centang **Diagram** untuk meminta AI menggambar diagram arsitektur/alur interaktif (Mermaid) langsung di dalam Overlay.

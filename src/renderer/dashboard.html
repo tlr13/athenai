@@ -33,41 +33,126 @@
         </div>
       </header>
 
-      <!-- FIRST-RUN SPLIT-SCREEN ONBOARDING (Screenshots 10 & 11) -->
+      <!-- FIRST-RUN 3-STEP GUIDED SETUP WIZARD -->
       <section id="onboardingView" class="onboarding-view">
         <div class="onb-left">
           <img src="../../assets/icon.png" alt="AthenAI" class="onb-logo-img" />
           <div class="onb-logo">Athen<span class="brand-ai">AI</span></div>
           <div class="onb-tagline">AI Work And Meeting Assistant</div>
+          <div class="onb-steps-rail">
+            <button type="button" class="onb-step-pill active" data-onb-step="1">
+              <span class="onb-step-num">1</span>
+              <span>Pasang API Key</span>
+            </button>
+            <button type="button" class="onb-step-pill" data-onb-step="2">
+              <span class="onb-step-num">2</span>
+              <span>Tes Mikrofon &amp; Privacy</span>
+            </button>
+            <button type="button" class="onb-step-pill" data-onb-step="3">
+              <span class="onb-step-num">3</span>
+              <span>Upload CV (Opsional)</span>
+            </button>
+          </div>
         </div>
         <div class="onb-right">
-          <div class="onb-lang-wrap">
+          <div class="onb-lang-wrap" style="display: flex; align-items: center; gap: 10px">
+            <button id="btnOnbSkip" type="button" class="help-link-btn">Lewati Setup →</button>
             <select id="onbLangSelect" class="select" style="width: 145px">
-              <option value="en">English</option>
               <option value="id">Bahasa Indonesia</option>
+              <option value="en">English</option>
             </select>
           </div>
-          <div class="onb-card">
-            <h1 class="onb-heading">Guided, or explore on your own?</h1>
-            <p class="onb-sub">Pick one. You can change everything anytime inside the app.</p>
 
-            <div id="onbOptGuide" class="onb-radio-card">
-              <span class="onb-radio-dot"></span>
-              <div>
-                <div class="onb-radio-title">Guide me</div>
-                <div class="onb-radio-desc">Step by step: upload your CV, pick a language, then try a live voice interview simulation.</div>
+          <div class="onb-card" style="max-width: 500px">
+            <!-- STEP 1: API KEY -->
+            <div id="onbStep1" class="onb-pane active">
+              <div class="onb-step-kicker">Langkah 1 dari 3 · Wajib untuk AI &amp; Suara</div>
+              <h1 class="onb-heading">Pasang API Key Pribadi</h1>
+              <p class="onb-sub">Gunakan kunci Google Gemini (tersedia gratis di AI Studio) — disimpan 100% lokal di perangkat Anda.</p>
+
+              <div class="field">
+                <label for="onbProvider">AI Provider</label>
+                <select id="onbProvider" class="select"></select>
+              </div>
+
+              <div class="field">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+                  <label for="onbApiKey">API Key</label>
+                  <button id="btnOnbGuideGithub" type="button" class="help-link-btn">? Panduan Lengkap (GitHub) ↗</button>
+                </div>
+                <div style="display: flex; gap: 6px">
+                  <input id="onbApiKey" class="input" style="flex: 1" type="password" placeholder="AIzaSy..." autocomplete="off" />
+                  <button id="btnOnbToggleKey" type="button" class="btn-dark">Show</button>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap">
+                  <button id="btnOnbGetKey" type="button" class="btn-sky-outline" style="height: 32px; font-size: 12px">🔑 Ambil API Key Gratis ↗</button>
+                  <button id="btnOnbTestKey" type="button" class="btn-dark" style="height: 32px; font-size: 12px">Test Connection</button>
+                </div>
+              </div>
+
+              <div id="onbTestResult" class="test-result"></div>
+
+              <div class="onb-actions">
+                <span></span>
+                <button id="btnOnbNext1" type="button" class="btn-white">Lanjut: Tes Mikrofon →</button>
               </div>
             </div>
 
-            <div id="onbOptExplore" class="onb-radio-card selected">
-              <span class="onb-radio-dot"></span>
-              <div>
-                <div class="onb-radio-title">Explore on my own</div>
-                <div class="onb-radio-desc">Go straight in. Every menu is open and you can launch the floating overlay or simulation anytime.</div>
+            <!-- STEP 2: MIC TEST & PRIVACY -->
+            <div id="onbStep2" class="onb-pane">
+              <div class="onb-step-kicker">Langkah 2 dari 3 · Cek Audio &amp; Privasi</div>
+              <h1 class="onb-heading">Tes Mikrofon &amp; Privacy Shield</h1>
+              <p class="onb-sub">Pastikan mikrofon Anda tertangkap jelas sebelum memulai Voice Studio atau rapat online.</p>
+
+              <div class="field">
+                <label for="onbMicSelect">Perangkat Mikrofon</label>
+                <select id="onbMicSelect" class="select">
+                  <option value="">System Default Microphone</option>
+                </select>
+              </div>
+
+              <div class="mic-test-panel">
+                <div class="mic-test-row">
+                  <button id="btnOnbTestMic" type="button" class="btn-sky-outline" style="height: 32px; font-size: 12px">🎙 Mulai Tes Mic</button>
+                  <span id="onbMicStatus" class="mic-test-status">Klik Mulai lalu coba ucapkan "Halo tes 1 2 3"</span>
+                </div>
+                <div class="live-vu-track">
+                  <div id="onbMicVuFill" class="live-vu-fill"></div>
+                </div>
+              </div>
+
+              <div class="switch-row" style="padding: 10px 12px; border-radius: 10px; background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.25)">
+                <div>
+                  <div style="font-weight: 600; font-size: 12.5px; color: #a7f3d0">Privacy Shield (Aktif)</div>
+                  <div class="field-hint">Floating Overlay otomatis tersembunyi saat share screen (Zoom/Meet/Teams) &amp; screenshot.</div>
+                </div>
+                <label class="switch"><input id="chkOnbPrivacy" type="checkbox" checked /><span class="switch-slider"></span></label>
+              </div>
+
+              <div class="onb-actions">
+                <button id="btnOnbBack2" type="button" class="btn-dark">← Kembali</button>
+                <button id="btnOnbNext2" type="button" class="btn-white">Lanjut: Upload CV →</button>
               </div>
             </div>
 
-            <button id="btnOnbEnter" class="btn-white" style="width: 100%; margin-top: 4px">Enter the App</button>
+            <!-- STEP 3: CV UPLOAD -->
+            <div id="onbStep3" class="onb-pane">
+              <div class="onb-step-kicker">Langkah 3 dari 3 · Opsional</div>
+              <h1 class="onb-heading">Tambahkan CV / Profil Anda</h1>
+              <p class="onb-sub">Agar jawaban Copilot dan pertanyaan simulasi wawancara sesuai pengalaman kerja asli Anda.</p>
+
+              <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <button id="btnOnbUploadCv" type="button" class="btn-sky-outline" style="height: 34px; font-size: 12px">📄 Upload CV (PDF, DOCX, TXT, Foto)</button>
+                <button id="btnOnbSampleCv" type="button" class="btn-dark" style="height: 34px; font-size: 12px">Pakai Profil Contoh</button>
+              </div>
+
+              <textarea id="txtOnbCv" class="textarea" rows="5" placeholder="Atau tempel ringkasan pengalaman kerja, posisi target, dan keahlian Anda di sini..."></textarea>
+
+              <div class="onb-actions">
+                <button id="btnOnbBack3" type="button" class="btn-dark">← Kembali</button>
+                <button id="btnOnbFinish" type="button" class="btn-white">Selesai &amp; Masuk AthenAI ✓</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -164,6 +249,9 @@
           </nav>
 
           <div class="sidebar-footer">
+            <button id="sidebarUpdatePill" type="button" class="sidebar-update-pill" style="display: none" title="Buka halaman update AthenAI di GitHub">
+              ⬆ Update tersedia
+            </button>
             <div id="footerProviderBox" class="provider-footer-box" title="Configure AI Provider">
               <div>
                 <div id="footerProviderName" class="provider-footer-title">Google Gemini</div>
@@ -540,9 +628,12 @@
             <div class="page-header">
               <div>
                 <h1 class="page-title">Settings & Shortcuts</h1>
-                <p class="page-sub">Configure overlay privacy, audio capture sensitivity, appearance, and global hotkeys.</p>
+                <p class="page-sub">Configure overlay privacy, audio capture, custom quick chips, backup, and updates.</p>
               </div>
-              <button id="btnResetOverlayPos" class="btn-dark">Reset Overlay Position</button>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <button id="btnRerunOnboarding" class="btn-dark">Setup Wizard</button>
+                <button id="btnResetOverlayPos" class="btn-dark">Reset Overlay Position</button>
+              </div>
             </div>
 
             <div class="card">
@@ -591,6 +682,17 @@
                 <div class="field" style="justify-content: flex-end">
                   <label>Hot-Plug Device Sync</label>
                   <button id="btnRefreshMics" type="button" class="btn-dark" style="height: 36px">Refresh Audio Devices</button>
+                </div>
+              </div>
+
+              <!-- LIVE MIC TEST VU METER -->
+              <div class="mic-test-panel">
+                <div class="mic-test-row">
+                  <button id="btnTestMicSettings" type="button" class="btn-sky-outline" style="height: 32px; font-size: 12px">🎙 Test Mic Live</button>
+                  <span id="settingsMicStatus" class="mic-test-status">Klik Test Mic untuk mengecek level suara mikrofon sebelum rapat</span>
+                </div>
+                <div class="live-vu-track">
+                  <div id="settingsMicVuFill" class="live-vu-fill"></div>
                 </div>
               </div>
 
@@ -644,6 +746,67 @@
                     <span id="valSilence" class="range-val">1.2s</span>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- CUSTOM QUICK STEER CHIPS EDITOR -->
+            <div class="card" id="cardCustomChips">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">Custom Quick Steer Chips (Tombol Cepat Overlay)</div>
+                  <div class="field-hint">Ubah atau tambahkan tombol pintas instruksi AI yang muncul di bagian bawah Floating Overlay (maks. 12 chip).</div>
+                </div>
+                <button id="btnResetSteerChips" type="button" class="btn-dark" style="height: 32px; font-size: 12px">Reset Default</button>
+              </div>
+
+              <div id="steerChipsEditorList" class="chips-editor-list"></div>
+
+              <div class="chip-add-form">
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="inpNewChipLabel">Label Tombol (Singkat)</label>
+                    <input id="inpNewChipLabel" class="input" type="text" maxlength="32" placeholder="Contoh: Jawab pakai STAR" />
+                  </div>
+                  <div class="field" style="justify-content: flex-end">
+                    <label class="switch-inline">
+                      <input id="chkNewChipDiagram" type="checkbox" />
+                      <span>Sertakan Diagram Mermaid</span>
+                    </label>
+                  </div>
+                  <div class="field full">
+                    <label for="inpNewChipPrompt">Instruksi AI saat Tombol Diklik</label>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                      <input id="inpNewChipPrompt" class="input" style="flex: 1; min-width: 240px" type="text" placeholder="Contoh: Jawab pertanyaan terakhir menggunakan metode STAR (Situation, Task, Action, Result) secara natural..." />
+                      <button id="btnAddSteerChip" type="button" class="btn-white" style="height: 36px">+ Tambah Chip</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BACKUP & RESTORE + VERSION UPDATE CHECKER -->
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-title">Backup &amp; Restore Data Lokal (.json)</div>
+                <p class="field-hint">Cadangkan CV, Job Description, Custom Chips, Pengaturan, dan seluruh Meeting History saat pindah laptop. <strong>API Key sengaja tidak ikut diekspor demi keamanan.</strong></p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px">
+                  <button id="btnExportBackup" type="button" class="btn-white" style="height: 34px; font-size: 12px">⬇ Export Backup (.json)</button>
+                  <button id="btnImportBackup" type="button" class="btn-dark" style="height: 34px; font-size: 12px">⬆ Import Backup (.json)</button>
+                </div>
+                <div id="backupStatusText" class="field-hint" style="margin-top: 4px"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title">Versi Aplikasi &amp; Pembaruan</div>
+                  <span id="lblAppVersion" class="badge-pill">v1.0.0</span>
+                </div>
+                <p class="field-hint">Periksa apakah tersedia rilis terbaru <strong>AthenAI</strong> di GitHub (<code>tlr13/athenai</code>).</p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px">
+                  <button id="btnCheckUpdates" type="button" class="btn-sky-outline" style="height: 34px; font-size: 12px">🔄 Check for Updates</button>
+                  <button id="btnOpenReleaseUrl" type="button" class="btn-white" style="height: 34px; font-size: 12px; display: none">Buka Rilis Terbaru ↗</button>
+                </div>
+                <div id="updateStatusText" class="field-hint" style="margin-top: 4px">Belum diperiksa.</div>
               </div>
             </div>
 

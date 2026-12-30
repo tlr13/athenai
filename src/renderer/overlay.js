@@ -41,6 +41,7 @@ const state = {
   providers: {},
   modes: {},
   languages: [],
+  defaultQuickSteerChips: [],
   overlayState: { overlayMode: 'full', privacyMode: true, ghostMode: false, collapsed: false },
   sessionStartedAt: Date.now(),
   sessionId: `ov_${Date.now()}`,
@@ -333,7 +334,110 @@ function syncConfigUI() {
   }
 
   updateEchoBadge();
-  document.documentElement.style.setProperty('--hud-font-size', `${cfg.fontSize || 14}px`);
+  const fSize = Math.min(24, Math.max(12, Number(cfg.fontSize) || 14));
+  document.documentElement.style.setProperty('--hud-font-size', `${fSize}px`);
+  if ($('lblFontSizeChip')) $('lblFontSizeChip').textContent = String(fSize);
+  syncAutoScrollButton();
+  renderQuickSteerChips();
+}
+
+// ==================== DYNAMIC CUSTOM QUICK STEER CHIPS ====================
+function getActiveSteerChips() {
+  const list = state.config?.quickSteerChips;
+  if (Array.isArray(list) && list.length) return list;
+  return state.defaultQuickSteerChips || [];
+}
+
+function renderQuickSteerChips() {
+  const wrap = $('steerChipsContainer');
+  if (!wrap) return;
+  const chips = getActiveSteerChips();
+  wrap.innerHTML =
+    chips
+      .map(
+        (c, i) =>
+          `<button type="button" class="steer-chip" data-chip-idx="${i}" title="${escapeHtml(c.prompt)}">${escapeHtml(c.label)}</button>`
+      )
+      .join('') +
+    `<button type="button" class="steer-chip edit-chips-btn" data-edit-chips="1" title="Tambah atau edit Quick Steer Chips di Settings">✎ Edit</button>`;
+}
+
+// ==================== TELEPROMPTER AUTO-SCROLL ====================
+const teleprompterScroll = {
+  raf: null,
+  lastTs: 0,
+  pausedByUser: false,
+  pauseTimer: null,
+  accumPx: 0,
+
+  sync() {
+    const enabled = Boolean(state.config?.teleprompterAutoScroll);
+    if (!enabled) {
+      this.stop();
+      return;
+    }
+    if (!this.raf) {
+      this.lastTs = performance.now();
+      this.accumPx = 0;
+      const tick = (ts) => {
+        if (!state.config?.teleprompterAutoScroll) {
+          this.stop();
+          return;
+        }
+        const dt = Math.min(0.1, (ts - this.lastTs) / 1000);
+        this.lastTs = ts;
+        const stage = $('copilotStage');
+        const answerVisible = $('answerWrap')?.style.display !== 'none';
+        if (stage && answerVisible && !this.pausedByUser) {
+          const maxScroll = stage.scrollHeight - stage.clientHeight;
+          if (maxScroll > 2 && stage.scrollTop < maxScroll - 1) {
+            const speedMult = Number(state.config?.teleprompterSpeed) || 1;
+            const pxPerSec = speedMult >= 2 ? 42 : speedMult >= 1.5 ? 28 : 18;
+            this.accumPx += pxPerSec * dt;
+            if (this.accumPx >= 1) {
+              const step = Math.floor(this.accumPx);
+              stage.scrollTop += step;
+              this.accumPx -= step;
+            }
+          }
+        }
+        this.raf = requestAnimationFrame(tick);
+      };
+      this.raf = requestAnimationFrame(tick);
+    }
+  },
+
+  pauseTemporarily(ms = 2600) {
+    this.pausedByUser = true;
+    clearTimeout(this.pauseTimer);
+    this.pauseTimer = setTimeout(() => {
+      this.pausedByUser = false;
+    }, ms);
+  },
+
+  resetTop() {
+    const stage = $('copilotStage');
+    if (stage) stage.scrollTop = 0;
+    this.accumPx = 0;
+    this.pausedByUser = false;
+  },
+
+  stop() {
+    cancelAnimationFrame(this.raf);
+    this.raf = null;
+    clearTimeout(this.pauseTimer);
+  },
+};
+
+function syncAutoScrollButton() {
+  const btn = $('btnAutoScroll');
+  if (!btn) return;
+  const on = Boolean(state.config?.teleprompterAutoScroll);
+  const spd = Number(state.config?.teleprompterSpeed) || 1;
+  btn.classList.toggle('scroll-on', on);
+  btn.textContent = on ? `Scroll ${spd}x` : 'Scroll: OFF';
+  if (on) teleprompterScroll.sync();
+  else teleprompterScroll.stop();
 }
 
 function updateEchoBadge() {
@@ -427,6 +531,7 @@ async function runCopilotAsk({
   $('simpleStateText').textContent = 'Streaming...';
   $('answerContent').innerHTML = '';
   $('simpleAnswerContent').innerHTML = '';
+  teleprompterScroll.resetTop();
   setStreamingUI(true);
   renderAccumulatorUI();
 
@@ -910,28 +1015,71 @@ function wireEvents() {
   $('chkSimpleTrans').addEventListener('change', () => setTrans($('chkSimpleTrans').checked));
   $('translateTarget').addEventListener('change', () => api.saveConfig({ translateTarget: $('translateTarget').value }));
 
-  // Quick Steer Chips
-  document.querySelectorAll('[data-steer]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const kind = btn.dataset.steer;
-      const acc = getAccumulatedSpeakerText() || state.currentQuestion || state.currentAnswer;
-      const prompts = {
-        opening:
-          'Give me a warm, confident, natural 2-sentence opening greeting and brief intro tailored to my CV for this session.',
-        shorten: `Shorten this answer to half the length (about 50 words) while keeping it warm, natural, and directly speakable:\n\n${state.currentAnswer || acc}`,
-        example: `Add one natural, concrete real-world example grounded in my CV to strengthen this answer:\n\n${state.currentAnswer || acc}`,
-        think:
-          'Give me one natural, calm spoken line to politely buy 5–10 seconds to think before answering a tough question.',
-        diagram: `Draw a clean visual Mermaid architecture/flowchart diagram (\`\`\`mermaid) plus 3 speaking points for:\n\n${acc || 'the current system/topic'}`,
-        close: 'Give me a warm, polite 2-sentence closing statement and one thoughtful closing question to end the call well.',
-      };
-      runCopilotAsk({
-        questionTag: 'STEER',
-        questionText: btn.textContent,
-        prompt: prompts[kind],
-        drawDiagram: kind === 'diagram',
-        includeFollowUps: kind !== 'diagram',
-      });
+  // Font size controls (A- / A+) & Teleprompter Auto-Scroll
+  const bumpFontSize = async (delta) => {
+    const cur = Number(state.config?.fontSize) || 14;
+    const next = Math.min(24, Math.max(12, cur + delta));
+    if (next === cur) return;
+    document.documentElement.style.setProperty('--hud-font-size', `${next}px`);
+    if ($('lblFontSizeChip')) $('lblFontSizeChip').textContent = String(next);
+    await api.saveConfig({ fontSize: next });
+  };
+  $('btnFontDec')?.addEventListener('click', () => bumpFontSize(-1));
+  $('btnFontInc')?.addEventListener('click', () => bumpFontSize(1));
+
+  // Cycle Auto-Scroll: OFF -> 1x -> 1.5x -> 2x -> OFF
+  $('btnAutoScroll')?.addEventListener('click', async () => {
+    const on = Boolean(state.config?.teleprompterAutoScroll);
+    const spd = Number(state.config?.teleprompterSpeed) || 1;
+    let nextOn = true;
+    let nextSpd = 1;
+    if (!on) {
+      nextOn = true;
+      nextSpd = 1;
+    } else if (spd < 1.5) {
+      nextOn = true;
+      nextSpd = 1.5;
+    } else if (spd < 2) {
+      nextOn = true;
+      nextSpd = 2;
+    } else {
+      nextOn = false;
+      nextSpd = 1;
+    }
+    await api.saveConfig({ teleprompterAutoScroll: nextOn, teleprompterSpeed: nextSpd });
+    showToast(nextOn ? `Teleprompter Auto-Scroll: ${nextSpd}x` : 'Teleprompter Auto-Scroll: OFF');
+  });
+
+  // Pause auto-scroll gracefully when user hovers or scrolls manually
+  $('copilotStage')?.addEventListener('wheel', () => teleprompterScroll.pauseTemporarily(3200), { passive: true });
+  $('copilotStage')?.addEventListener('mouseenter', () => {
+    if (state.config?.teleprompterAutoScroll) teleprompterScroll.pausedByUser = true;
+  });
+  $('copilotStage')?.addEventListener('mouseleave', () => {
+    teleprompterScroll.pausedByUser = false;
+  });
+
+  // Dynamic Custom Quick Steer Chips
+  $('steerChipsContainer')?.addEventListener('click', (e) => {
+    const editBtn = e.target.closest('[data-edit-chips]');
+    if (editBtn) {
+      api.focusDashboard('settings');
+      return;
+    }
+    const chipBtn = e.target.closest('[data-chip-idx]');
+    if (!chipBtn) return;
+    const chip = getActiveSteerChips()[Number(chipBtn.dataset.chipIdx)];
+    if (!chip) return;
+    const contextBlob = state.currentAnswer || getAccumulatedSpeakerText() || state.currentQuestion || '';
+    const fullPrompt = contextBlob
+      ? `${chip.prompt}\n\nContext / previous answer:\n${contextBlob}`
+      : chip.prompt;
+    runCopilotAsk({
+      questionTag: 'STEER',
+      questionText: chip.label,
+      prompt: fullPrompt,
+      drawDiagram: Boolean(chip.drawDiagram),
+      includeFollowUps: !chip.drawDiagram,
     });
   });
 
@@ -1159,6 +1307,7 @@ async function init() {
   state.providers = initial.providers;
   state.modes = initial.modes;
   state.languages = initial.languages;
+  state.defaultQuickSteerChips = initial.defaultQuickSteerChips || [];
   state.overlayState = initial.overlayState;
 
   $('modeSelect').innerHTML = Object.values(state.modes)

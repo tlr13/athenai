@@ -2,6 +2,45 @@ const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
 
+const DEFAULT_QUICK_STEER_CHIPS = [
+  {
+    id: 'opening',
+    label: 'Opening greeting',
+    prompt: 'Give me a warm, confident, natural 2-sentence opening greeting and brief intro tailored to my CV for this session.',
+    drawDiagram: false,
+  },
+  {
+    id: 'shorten',
+    label: 'Be more concise',
+    prompt: 'Shorten this answer to half the length (about 50 words) while keeping it warm, natural, and directly speakable.',
+    drawDiagram: false,
+  },
+  {
+    id: 'example',
+    label: 'Give example',
+    prompt: 'Add one natural, concrete real-world example grounded in my CV to strengthen this answer.',
+    drawDiagram: false,
+  },
+  {
+    id: 'think',
+    label: 'Ask for time to think',
+    prompt: 'Give me one natural, calm spoken line to politely buy 5–10 seconds to think before answering a tough question.',
+    drawDiagram: false,
+  },
+  {
+    id: 'diagram',
+    label: 'Draw diagram',
+    prompt: 'Draw a clean visual Mermaid architecture/flowchart diagram (```mermaid) plus 3 speaking points for the current topic.',
+    drawDiagram: true,
+  },
+  {
+    id: 'close',
+    label: 'Close politely',
+    prompt: 'Give me a warm, polite 2-sentence closing statement and one thoughtful closing question to end the call well.',
+    drawDiagram: false,
+  },
+];
+
 const DEFAULT_CONFIG = {
   userName: 'Personal User',
   onboardingDone: false,
@@ -52,6 +91,9 @@ const DEFAULT_CONFIG = {
   alwaysOnTop: true,
   opacity: 0.94,
   fontSize: 14,
+  teleprompterAutoScroll: false,
+  teleprompterSpeed: 1, // 1 = gentle (18px/s), 1.5 = medium (28px/s), 2 = brisk (42px/s)
+  quickSteerChips: structuredClone(DEFAULT_QUICK_STEER_CHIPS),
   userProfile: '',
   jobDescription: '',
   companyBrief: '',
@@ -181,12 +223,76 @@ function clearSessions() {
   return writeSessions([]);
 }
 
+/**
+ * Creates a sanitized portable backup object.
+ * API keys are NEVER exported for security.
+ */
+function createBackupPayload(config, sessions = []) {
+  const safeConfig = structuredClone(config || DEFAULT_CONFIG);
+  delete safeConfig.apiKeys;
+  delete safeConfig.dashboardBounds;
+  delete safeConfig.overlayBounds;
+  return {
+    app: 'AthenAI',
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    config: safeConfig,
+    sessions: Array.isArray(sessions) ? sessions : [],
+  };
+}
+
+/**
+ * Validates and merges a backup JSON while preserving local API keys untouched.
+ */
+function applyBackupPayload(currentConfig, currentSessions = [], payload = null) {
+  if (!payload || typeof payload !== 'object' || !payload.config || typeof payload.config !== 'object') {
+    throw new Error('Format file backup tidak valid (harus JSON backup AthenAI).');
+  }
+
+  const incomingConfig = structuredClone(payload.config);
+  // Security: never overwrite local API keys from a backup file
+  delete incomingConfig.apiKeys;
+  delete incomingConfig.dashboardBounds;
+  delete incomingConfig.overlayBounds;
+
+  const nextConfig = saveConfig({
+    ...currentConfig,
+    ...incomingConfig,
+    apiKeys: currentConfig.apiKeys,
+  });
+
+  let nextSessions = Array.isArray(currentSessions) ? [...currentSessions] : [];
+  if (Array.isArray(payload.sessions) && payload.sessions.length) {
+    const byId = new Map();
+    for (const s of payload.sessions) {
+      if (s && s.id) byId.set(s.id, s);
+    }
+    for (const s of nextSessions) {
+      if (s && s.id && !byId.has(s.id)) byId.set(s.id, s);
+    }
+    nextSessions = [...byId.values()]
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+      .slice(0, 100);
+    writeSessions(nextSessions);
+  }
+
+  return {
+    config: nextConfig,
+    sessions: nextSessions,
+    importedSessionsCount: Array.isArray(payload.sessions) ? payload.sessions.length : 0,
+    profileRestored: Boolean((incomingConfig.userProfile || '').trim()),
+  };
+}
+
 module.exports = {
   DEFAULT_CONFIG,
+  DEFAULT_QUICK_STEER_CHIPS,
   loadConfig,
   saveConfig,
   loadSessions,
   upsertSession,
   deleteSession,
   clearSessions,
+  createBackupPayload,
+  applyBackupPayload,
 };

@@ -150,6 +150,14 @@
               </label>
             </div>
             <div class="bar-group">
+              <div class="font-ctrl" title="Ukuran font teleprompter (A- / A+)">
+                <button id="btnFontDec" type="button" class="font-btn">A-</button>
+                <span id="lblFontSizeChip" class="font-val">14</span>
+                <button id="btnFontInc" type="button" class="font-btn">A+</button>
+              </div>
+              <button id="btnAutoScroll" type="button" class="chip-btn" title="Teleprompter Auto-Scroll (klik ulang untuk ubah kecepatan / matikan)">
+                Scroll: OFF
+              </button>
               <div class="style-seg" title="Switch answer format between natural spoken script and scannable bullets">
                 <button id="btnStyleNatural" type="button" class="style-seg-btn active">Natural</button>
                 <button id="btnStyleBullets" type="button" class="style-seg-btn">Bullets</button>
@@ -249,14 +257,7 @@
               <span id="micLiveIndicator" style="color: var(--text-muted); font-weight: 600">● Standby</span>
               <span id="youLiveText" class="you-live-text">YOU: —</span>
             </div>
-            <div class="steer-chips">
-              <button type="button" class="steer-chip" data-steer="opening">Opening greeting</button>
-              <button type="button" class="steer-chip" data-steer="shorten">Be more concise</button>
-              <button type="button" class="steer-chip" data-steer="example">Give example</button>
-              <button type="button" class="steer-chip" data-steer="think">Ask for time to think</button>
-              <button type="button" class="steer-chip" data-steer="diagram">Draw diagram</button>
-              <button type="button" class="steer-chip" data-steer="close">Close politely</button>
-            </div>
+            <div id="steerChipsContainer" class="steer-chips"></div>
           </div>
 
           <!-- STEER / ASK INPUT -->
