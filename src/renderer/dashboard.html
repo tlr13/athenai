@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:; script-src 'self';"
+    />
+    <title>AuraHUD — AI Work And Meeting Assistant</title>
+    <link rel="stylesheet" href="dashboard.css" />
+    <script src="vendor/mermaid.min.js"></script>
+  </head>
+  <body>
+    <div class="app-root">
+      <!-- CUSTOM MONOCHROME TITLEBAR -->
+      <header class="titlebar">
+        <div class="titlebar-left">
+          <span class="titlebar-brand">AuraHUD</span>
+          <span class="titlebar-badge">AI Assistant</span>
+        </div>
+        <div class="titlebar-controls">
+          <button id="btnWinMin" class="win-btn" title="Minimize">
+            <svg viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.3" /></svg>
+          </button>
+          <button id="btnWinMax" class="win-btn" title="Maximize / Restore">
+            <svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.2" /></svg>
+          </button>
+          <button id="btnWinClose" class="win-btn close" title="Close">
+            <svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.3" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- FIRST-RUN SPLIT-SCREEN ONBOARDING (Screenshots 10 & 11) -->
+      <section id="onboardingView" class="onboarding-view">
+        <div class="onb-left">
+          <div class="onb-logo">AuraHUD</div>
+          <div class="onb-tagline">AI Work And Meeting Assistant</div>
+        </div>
+        <div class="onb-right">
+          <div class="onb-lang-wrap">
+            <select id="onbLangSelect" class="select" style="width: 145px">
+              <option value="en">English</option>
+              <option value="id">Bahasa Indonesia</option>
+            </select>
+          </div>
+          <div class="onb-card">
+            <h1 class="onb-heading">Guided, or explore on your own?</h1>
+            <p class="onb-sub">Pick one. You can change everything anytime inside the app.</p>
+
+            <div id="onbOptGuide" class="onb-radio-card">
+              <span class="onb-radio-dot"></span>
+              <div>
+                <div class="onb-radio-title">Guide me</div>
+                <div class="onb-radio-desc">Step by step: upload your CV, pick a language, then try a live voice interview simulation.</div>
+              </div>
+            </div>
+
+            <div id="onbOptExplore" class="onb-radio-card selected">
+              <span class="onb-radio-dot"></span>
+              <div>
+                <div class="onb-radio-title">Explore on my own</div>
+                <div class="onb-radio-desc">Go straight in. Every menu is open and you can launch the floating overlay or simulation anytime.</div>
+              </div>
+            </div>
+
+            <button id="btnOnbEnter" class="btn-white" style="width: 100%; margin-top: 4px">Enter the App</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MAIN WORKSPACE SHELL (Screenshot 3) -->
+      <div class="workspace-shell">
+        <aside class="sidebar">
+          <div class="profile-card">
+            <div class="profile-head">
+              <div>
+                <div id="sidebarUserName" class="profile-name">Personal User</div>
+                <div class="profile-sub">BYOK Unlimited · Local</div>
+              </div>
+              <span class="profile-pill">LOCAL</span>
+            </div>
+            <button id="btnCreateSession" class="btn-white" style="width: 100%">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+              <span>Create Session</span>
+            </button>
+          </div>
+
+          <nav class="sidebar-nav">
+            <div class="nav-group">
+              <div class="nav-label">Workspace</div>
+
+              <button class="nav-item active" data-page="home">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /></svg>
+                  <span>Home & Launch</span>
+                </span>
+              </button>
+
+              <button class="nav-item" data-page="simulation">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5" /><circle cx="12" cy="17" r="0.8" fill="currentColor" /></svg>
+                  <span>Voice Simulation</span>
+                </span>
+                <span class="badge-new">NEW</span>
+              </button>
+
+              <button class="nav-item" data-page="questions">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" /></svg>
+                  <span>Question Bank</span>
+                </span>
+              </button>
+
+              <button class="nav-item" data-page="cv">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg>
+                  <span>CV / Profile</span>
+                </span>
+              </button>
+
+              <button class="nav-item" data-page="scorecard">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></svg>
+                  <span>Interview Scorecard</span>
+                </span>
+              </button>
+
+              <button class="nav-item" data-page="history">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                  <span>Meeting History</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="nav-group">
+              <div class="nav-label">Settings</div>
+
+              <button class="nav-item" data-page="providers">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4z" /></svg>
+                  <span>AI Providers (BYOK)</span>
+                </span>
+              </button>
+
+              <button class="nav-item" data-page="settings">
+                <span class="nav-item-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /></svg>
+                  <span>Settings & Shortcuts</span>
+                </span>
+              </button>
+            </div>
+          </nav>
+
+          <div class="sidebar-footer">
+            <div id="footerProviderBox" class="provider-footer-box" title="Configure AI Provider">
+              <div>
+                <div id="footerProviderName" class="provider-footer-title">Google Gemini</div>
+                <div id="footerModelName" class="provider-footer-sub">gemini-helium</div>
+              </div>
+              <span id="footerApiDot" class="status-dot warn"></span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- MAIN CONTENT PAGES -->
+        <main class="main-stage">
+          <!-- PAGE 1: HOME & LAUNCH -->
+          <section id="page-home" class="page-view active">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Workspace</h1>
+                <p class="page-sub">Launch a discreet floating overlay for real calls, or practice inside the interactive AI voice room.</p>
+              </div>
+              <div style="display: flex; gap: 10px">
+                <button id="btnQuickOverlay" class="btn-dark">Launch Overlay HUD</button>
+                <button id="btnQuickSim" class="btn-white">Start Voice Simulation</button>
+              </div>
+            </div>
+
+            <div id="homeApiBanner" class="card" style="border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.06); display: none">
+              <div class="card-head">
+                <div>
+                  <div class="card-title" style="color: #fde68a">API Key Belum Diatur</div>
+                  <p class="field-hint" style="color: #fcd34d">Masukkan API key pribadi (Google Gemini, Groq, OpenAI, OpenRouter, atau Ollama lokal) untuk mengaktifkan AI & transkripsi.</p>
+                </div>
+                <button id="btnBannerSetupApi" class="btn-white">Atur API Key</button>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div id="tileLaunchOverlay" class="action-tile">
+                <div class="tile-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg>
+                </div>
+                <div class="tile-title">Live Meeting Overlay</div>
+                <div class="tile-desc">Choose <strong>Full Feature</strong> or <strong>Simple</strong> translucent HUD. Hidden from Zoom, Meet, Teams, and OBS screen shares.</div>
+              </div>
+
+              <div id="tileStartSim" class="action-tile">
+                <div class="tile-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" y1="19" x2="12" y2="22" /></svg>
+                </div>
+                <div class="tile-title">AI Voice Simulation</div>
+                <div class="tile-desc">Practice Job Interviews, Client Discussions, Sales Pitches, and Q&A in a live call room with an animated 3D AI interviewer.</div>
+              </div>
+
+              <div id="tileUploadCv" class="action-tile">
+                <div class="tile-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                </div>
+                <div class="tile-title">Upload CV / Profile</div>
+                <div class="tile-desc">Import PDF, DOCX, TXT, or photo of your CV so every AI answer & simulation question sounds genuinely like you.</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">Quick Session Preferences</div>
+                <span class="badge-pill" id="homeOverlayStatus">Overlay: Closed</span>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="homeDisplayName">Display Name (Sidebar & Call Tile)</label>
+                  <input id="homeDisplayName" class="input" type="text" placeholder="Your name..." />
+                </div>
+                <div class="field">
+                  <label for="homeDefaultMode">Default Conversation Mode</label>
+                  <select id="homeDefaultMode" class="select"></select>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 2: VOICE SIMULATION HUB -->
+          <section id="page-simulation" class="page-view">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Voice Simulation</h1>
+                <p class="page-sub">Practice realistic voice interviews, client discussions, sales pitches, and presentations with optional live overlay assistance.</p>
+              </div>
+              <button id="btnOpenSimWizard" class="btn-white">Start New Simulation</button>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Choose a Scenario to Begin</div>
+              <div id="simHubCards" class="sim-type-list"></div>
+            </div>
+          </section>
+
+          <!-- PAGE 3: QUESTION BANK -->
+          <section id="page-questions" class="page-view">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Question Bank</h1>
+                <p class="page-sub">Curated real-world questions across interviews, client calls, sales, and engineering. Generate personalized model answers using your CV.</p>
+              </div>
+            </div>
+            <div id="qbFilters" class="filter-pills"></div>
+            <div id="qbList" class="qb-list"></div>
+          </section>
+
+          <!-- PAGE 4: CV / PROFILE & RICH CONTEXT -->
+          <section id="page-cv" class="page-view">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">CV, JD & Meeting Context</h1>
+                <p class="page-sub">Structured context (Resume, Job Description/Agenda, Company Brief, Custom Vocabulary, and Cross-Session Memory).</p>
+              </div>
+              <div style="display: flex; gap: 8px">
+                <button id="btnUseSampleCv" class="btn-dark">Load Sample Profile</button>
+                <button id="btnOpenCvModal" class="btn-white">Upload PDF / DOCX / Photo</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <span class="card-title">Resume / Candidate Profile</span>
+                  <span class="badge-pill" id="cvPageFileBadge">TXT Profil_Default.txt</span>
+                  <span class="field-hint" id="cvPageTokenCount">~0 tokens</span>
+                </div>
+                <button id="btnClearCv" class="btn-dark danger">Clear</button>
+              </div>
+              <textarea id="txtCvPage" class="textarea" rows="8" placeholder="Paste your CV, work history, project bullets, or achievements here..."></textarea>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-title">Job Description (JD) / Meeting Agenda</div>
+                <p class="field-hint">Paste the role requirements or meeting agenda so Copilot answers & simulation questions stay laser-focused.</p>
+                <textarea id="txtJobDesc" class="textarea" rows="6" placeholder="e.g. Senior Backend Engineer (Go, Kubernetes, Distributed Systems)... or Q3 Product Roadmap Review agenda..."></textarea>
+              </div>
+
+              <div class="card">
+                <div class="card-title">Company / Client Research Brief</div>
+                <p class="field-hint">Paste company mission, products, tech stack, GitHub project notes, or client pain points.</p>
+                <textarea id="txtCompanyBrief" class="textarea" rows="6" placeholder="e.g. Company builds fintech payment rails across SEA; key priorities: latency < 50ms, PCI compliance..."></textarea>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">Custom Vocabulary / Glossary (STT Accuracy)</div>
+                <span class="badge-pill" id="vocabCountBadge">0 terms</span>
+              </div>
+              <p class="field-hint">Comma-separated technical terms, acronyms, product names, or colleague names. Sent directly to Gemini Transcribe 1, Whisper, and Deepgram so STT spells them accurately.</p>
+              <textarea id="txtCustomVocab" class="textarea" rows="2" placeholder="Kubernetes, PostgreSQL, GraphQL, OKR, Microservices, AuraHUD, Antigravity..."></textarea>
+
+              <div class="switch-row" style="padding-top: 6px; border-top: 1px solid #1e1e26">
+                <div>
+                  <div style="font-weight: 600">Long-Term Session Memory</div>
+                  <div class="field-hint">Automatically gives AI concise context from your last 3 saved Meeting History sessions.</div>
+                </div>
+                <label class="switch"><input id="chkSessionMemory" type="checkbox" /><span class="switch-slider"></span></label>
+              </div>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label for="selOutputLangPage">Default AI Answer Language</label>
+                  <select id="selOutputLangPage" class="select"></select>
+                </div>
+                <div class="field">
+                  <label for="txtCustomSysPromptPage">Custom Prompt (used in Custom Mode)</label>
+                  <input id="txtCustomSysPromptPage" class="input" type="text" placeholder="Optional custom system instructions..." />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 5: INTERVIEW SCORECARD -->
+          <section id="page-scorecard" class="page-view">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Interview Scorecard</h1>
+                <p class="page-sub">AI-graded performance breakdown across clarity, STAR structure, relevance, and delivery confidence.</p>
+              </div>
+            </div>
+            <div id="scorecardContainer" style="display: flex; flex-direction: column; gap: 16px"></div>
+          </section>
+
+          <!-- PAGE 6: MEETING HISTORY (Screenshot 3 exact style) -->
+          <section id="page-history" class="page-view">
+            <div class="page-header">
+              <div>
+                <div class="page-title-row">
+                  <h1 class="page-title">Meeting History</h1>
+                  <span id="historyCountPill" class="count-pill">0 saved sessions</span>
+                </div>
+                <p class="page-sub">Meeting notes and AI transcripts are saved here. Click any card to inspect full details.</p>
+              </div>
+              <button id="btnClearHistory" class="btn-dark danger">Clear All</button>
+            </div>
+
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+              <input id="inpHistorySearch" class="input" type="text" placeholder="Search topics, positions, or messages..." />
+            </div>
+
+            <div id="historyFilters" class="filter-pills"></div>
+            <div id="historyGrid" class="sessions-grid"></div>
+          </section>
+
+          <!-- PAGE 7: SESSION DETAIL VIEW -->
+          <section id="page-session-detail" class="page-view">
+            <div class="page-header">
+              <div>
+                <button id="btnBackToHistory" class="btn-dark" style="margin-bottom: 10px">← Back to Meeting History</button>
+                <div class="page-title-row">
+                  <h1 id="detailTitle" class="page-title">Session Details</h1>
+                  <span id="detailCatTag" class="cat-tag">JOB INTERVIEW</span>
+                </div>
+                <p id="detailMeta" class="page-sub"></p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <button id="btnDetailGenScore" class="btn-dark">Generate Scorecard</button>
+                <button id="btnDetailGenNotes" class="btn-dark">Generate Meeting Notes</button>
+                <button id="btnDetailExportMd" class="btn-white">Export .md</button>
+                <button id="btnDetailDelete" class="btn-dark danger">Delete</button>
+              </div>
+            </div>
+
+            <div id="detailScoreBlock" style="display: none"></div>
+
+            <div class="card" id="detailNotesCard" style="display: none">
+              <div class="card-head">
+                <div class="card-title">Meeting Notes</div>
+                <button id="btnCopyDetailNotes" class="btn-dark">Copy Markdown</button>
+              </div>
+              <div id="detailNotesBody" class="md-body"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">Full Transcript</div>
+                <button id="btnCopyDetailTranscript" class="btn-dark">Copy Transcript</button>
+              </div>
+              <div id="detailTranscriptList" style="display: flex; flex-direction: column; gap: 10px; user-select: text"></div>
+            </div>
+          </section>
+
+          <!-- PAGE 8: AI PROVIDERS (BYOK) -->
+          <section id="page-providers" class="page-view">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">AI Providers & Models (BYOK)</h1>
+                <p class="page-sub">Use your own API key (Google Gemini, Groq, OpenAI, OpenRouter, or local Ollama). Stored locally on your machine.</p>
+              </div>
+              <button id="btnTestConn" class="btn-white">Test Connection</button>
+            </div>
+
+            <div class="card">
+              <div class="field-grid">
+                <div class="field">
+                  <label for="selProvider">Primary AI Provider</label>
+                  <select id="selProvider" class="select"></select>
+                </div>
+                <div class="field">
+                  <label for="selModel">Model Preset</label>
+                  <select id="selModel" class="select"></select>
+                </div>
+                <div class="field full">
+                  <label for="inpApiKey">API Key (<span id="lblProviderName">Google Gemini</span>)</label>
+                  <div style="display: flex; gap: 8px">
+                    <input id="inpApiKey" class="input" type="password" autocomplete="off" />
+                    <button id="btnToggleKeyVis" type="button" class="btn-dark">Show</button>
+                  </div>
+                  <span id="lblKeyHint" class="field-hint"></span>
+                </div>
+                <div class="field">
+                  <label for="inpCustomModel">Custom Model ID (optional override)</label>
+                  <input id="inpCustomModel" class="input" type="text" placeholder="Leave blank to use preset" />
+                </div>
+                <div class="field" id="customBaseUrlField" style="display: none">
+                  <label for="inpCustomBaseUrl">Custom Base URL</label>
+                  <input id="inpCustomBaseUrl" class="input" type="text" placeholder="http://localhost:11434/v1" />
+                </div>
+              </div>
+              <div id="testResult" class="test-result"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Speech-to-Text (Chunked, Real-Time WebSocket & 100% Offline Local Whisper)</div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="selSttProvider">Transcription Engine</label>
+                  <select id="selSttProvider" class="select">
+                    <option value="auto">Auto (Real-Time Word-by-Word via Gemini Live / available key)</option>
+                    <option value="gemini-live-stream">Google Gemini Live Transcribe (Real-Time Word-by-Word)</option>
+                    <option value="gemini">Google Gemini Chunked (gemini-transcribe-1)</option>
+                    <option value="groq">Groq (whisper-large-v3-turbo)</option>
+                    <option value="openai">OpenAI (gpt-4o-mini-transcribe)</option>
+                    <option value="deepgram-stream">Deepgram Nova-3 — Real-Time WebSocket (&lt;300ms)</option>
+                    <option value="openai-realtime">OpenAI Realtime — Live WebSocket Streaming</option>
+                    <option value="local-whisper">Local Whisper ONNX — 100% Offline (No Cloud API)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="selSttLang">Audio Language Hint</label>
+                  <select id="selSttLang" class="select"></select>
+                </div>
+
+                <div class="field full" id="deepgramKeyField">
+                  <label for="inpDeepgramKey">Deepgram API Key (for Deepgram Nova-3 Real-Time Streaming)</label>
+                  <div style="display: flex; gap: 8px">
+                    <input id="inpDeepgramKey" class="input" type="password" placeholder="dg_..." autocomplete="off" />
+                    <button id="btnToggleDgVis" type="button" class="btn-dark">Show</button>
+                  </div>
+                  <span class="field-hint">Dapatkan di console.deepgram.com (free credit $200 untuk streaming sub-detik & code-switching ID/EN).</span>
+                </div>
+
+                <div class="field">
+                  <label for="selLocalWhisperModel">Local Offline Whisper Model</label>
+                  <select id="selLocalWhisperModel" class="select"></select>
+                </div>
+                <div class="field" style="justify-content: flex-end">
+                  <label>Pre-Download Model Offline</label>
+                  <button id="btnPreloadWhisper" type="button" class="btn-dark" style="height: 36px">Download / Load Local Whisper</button>
+                </div>
+                <div class="field full">
+                  <div class="progress-bar-bg"><div id="localWhisperBar" class="progress-bar-fill"></div></div>
+                  <span id="localWhisperStatusText" class="field-hint">Local Whisper ONNX: Belum dimuat (akan otomatis unduh sekali saat dipakai).</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE 9: SETTINGS & SHORTCUTS -->
+          <section id="page-settings" class="page-view">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Settings & Shortcuts</h1>
+                <p class="page-sub">Configure overlay privacy, audio capture sensitivity, appearance, and global hotkeys.</p>
+              </div>
+              <button id="btnResetOverlayPos" class="btn-dark">Reset Overlay Position</button>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Overlay Privacy & Appearance</div>
+              <div class="switch-row">
+                <div>
+                  <div style="font-weight: 600">Privacy Shield (Hide from Screen Share & OBS)</div>
+                  <div class="field-hint">Uses Electron content protection so the overlay stays invisible in Zoom, Meet, Teams, and recordings.</div>
+                </div>
+                <label class="switch"><input id="chkPrivacy" type="checkbox" /><span class="switch-slider"></span></label>
+              </div>
+              <div class="switch-row">
+                <div>
+                  <div style="font-weight: 600">Always on Top</div>
+                  <div class="field-hint">Keeps the floating overlay above fullscreen meeting windows.</div>
+                </div>
+                <label class="switch"><input id="chkAlwaysOnTop" type="checkbox" /><span class="switch-slider"></span></label>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label>Overlay Opacity</label>
+                  <div class="range-row">
+                    <input id="rngOpacity" type="range" min="0.4" max="1" step="0.02" />
+                    <span id="valOpacity" class="range-val">94%</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Teleprompter Font Size</label>
+                  <div class="range-row">
+                    <input id="rngFontSize" type="range" min="12" max="22" step="1" />
+                    <span id="valFontSize" class="range-val">14px</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Audio Capture, Device Picker & Smart Guards</div>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="selMicDevice">Microphone Input Device</label>
+                  <select id="selMicDevice" class="select">
+                    <option value="">System Default Microphone</option>
+                  </select>
+                </div>
+                <div class="field" style="justify-content: flex-end">
+                  <label>Hot-Plug Device Sync</label>
+                  <button id="btnRefreshMics" type="button" class="btn-dark" style="height: 36px">Refresh Audio Devices</button>
+                </div>
+              </div>
+
+              <div class="switch-row">
+                <div>
+                  <div style="font-weight: 600">Mic Echo Guard (Anti Transkrip Dobel)</div>
+                  <div class="field-hint">Automatically suppresses speaker audio leaking back into an open laptop microphone.</div>
+                </div>
+                <label class="switch"><input id="chkEchoGuard" type="checkbox" /><span class="switch-slider"></span></label>
+              </div>
+              <div class="switch-row">
+                <div>
+                  <div style="font-weight: 600">Sharper Auto-Answer (Question & Objection Detector)</div>
+                  <div class="field-hint">Only triggers Auto-Answer when the speaker asks a real question or objection — ignores small talk.</div>
+                </div>
+                <label class="switch"><input id="chkSmartAuto" type="checkbox" /><span class="switch-slider"></span></label>
+              </div>
+              <div class="switch-row">
+                <div>
+                  <div style="font-weight: 600">Visual Answers (Mermaid Architecture Diagrams)</div>
+                  <div class="field-hint">Automatically instructs AI to draw interactive flowcharts & system design diagrams when relevant.</div>
+                </div>
+                <label class="switch"><input id="chkDrawDiagramDefault" type="checkbox" /><span class="switch-slider"></span></label>
+              </div>
+              <div class="switch-row">
+                <div>
+                  <div style="font-weight: 600">Capture System Audio (Speaker / Meeting Loopback)</div>
+                  <div class="field-hint">Captures what interviewers or clients say on Zoom, Meet, Teams, or browsers via Windows WASAPI.</div>
+                </div>
+                <label class="switch"><input id="chkCapSys" type="checkbox" /><span class="switch-slider"></span></label>
+              </div>
+              <div class="switch-row">
+                <div>
+                  <div style="font-weight: 600">Capture Microphone</div>
+                  <div class="field-hint">Captures your own voice separately so transcripts clearly label [You] vs [Speaker].</div>
+                </div>
+                <label class="switch"><input id="chkCapMic" type="checkbox" /><span class="switch-slider"></span></label>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label>VAD Threshold</label>
+                  <div class="range-row">
+                    <input id="rngVad" type="range" min="0.005" max="0.05" step="0.001" />
+                    <span id="valVad" class="range-val">0.014</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Sentence Pause Timeout</label>
+                  <div class="range-row">
+                    <input id="rngSilence" type="range" min="600" max="2500" step="100" />
+                    <span id="valSilence" class="range-val">1.2s</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Global Hotkeys</div>
+              <div class="grid-2">
+                <div class="switch-row"><span>Show / Hide Floating Overlay</span><kbd>Ctrl+Shift+H</kbd></div>
+                <div class="switch-row"><span>Answer Accumulated Question (Overlay)</span><kbd>Ctrl+Q</kbd></div>
+                <div class="switch-row"><span>Instant AI Answer (Global)</span><kbd>Ctrl+Shift+Space</kbd></div>
+                <div class="switch-row"><span>Full Screenshot Q&A</span><kbd>Ctrl+Shift+S</kbd></div>
+                <div class="switch-row"><span>Region Screen Cropper</span><kbd>Ctrl+Shift+X</kbd></div>
+                <div class="switch-row"><span>Toggle Live Audio Capture</span><kbd>Ctrl+Shift+L</kbd></div>
+                <div class="switch-row"><span>Ghost / Click-Through Mode</span><kbd>Ctrl+Shift+G</kbd></div>
+                <div class="switch-row"><span>Toggle Privacy Shield</span><kbd>Ctrl+Shift+P</kbd></div>
+                <div class="switch-row"><span>Nudge Overlay Position</span><kbd>Ctrl+Shift+Arrows</kbd></div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <!-- ==================== AURAHUD VOICE STUDIO (ORIGINAL REDESIGN) ==================== -->
+      <section id="simRoom" class="sim-room">
+        <header class="studio-topbar">
+          <div class="studio-top-left">
+            <span class="live-badge"><span class="live-dot"></span><span>VOICE STUDIO</span></span>
+            <strong id="simRoomTitle" style="font-size: 14px; color: #fff">Job Interview Studio</strong>
+            <span id="simLangBadge" class="badge-pill">US English (US)</span>
+            <span id="simTimerText" class="studio-timer">00:00</span>
+          </div>
+
+          <div class="studio-top-right">
+            <select id="selSimVoice" class="select" style="width: 230px; padding: 6px 10px; font-size: 12px" title="AI Interviewer Voice & Mode">
+              <option value="Fola">⚡ Live: Fola (Gemini Live &lt;1s)</option>
+              <option value="Kore">⚡ Live: Kore (Gemini Live &lt;1s)</option>
+              <option value="Aoede">⚡ Live: Aoede (Gemini Live &lt;1s)</option>
+              <option value="Puck">⚡ Live: Puck (Gemini Live &lt;1s)</option>
+              <option value="Charon">⚡ Live: Charon (Gemini Live &lt;1s)</option>
+              <option value="Fenrir">⚡ Live: Fenrir (Gemini Live &lt;1s)</option>
+              <option value="windows-local">Offline: Windows SAPI (Turn-Based)</option>
+            </select>
+            <button id="btnSimOverlayDock" class="btn-dark" style="height: 32px; font-size: 12px">✨ Copilot Overlay</button>
+            <button id="btnSimEndCall" class="studio-btn danger" style="height: 32px; padding: 0 12px">■ End &amp; Save</button>
+          </div>
+        </header>
+
+        <div class="studio-grid">
+          <!-- LEFT: AUDIO SPECTRUM STAGE -->
+          <div id="studioStage" class="studio-stage state-thinking">
+            <div class="studio-stage-meta">
+              <div class="studio-persona-chip">
+                <span style="width: 8px; height: 8px; border-radius: 50%; background: #818cf8"></span>
+                <span id="simStageSpeaker">Aura HR · AI Interviewer</span>
+              </div>
+              <span id="simTtsEnginePill" class="studio-engine-pill">Audio Engine: Ready</span>
+            </div>
+
+            <div class="visualizer-wrap">
+              <canvas id="simSpectrumCanvas" width="536" height="536"></canvas>
+              <div class="visualizer-core">
+                <span id="simCoreTag" class="core-state-tag">CONNECTING</span>
+                <span id="simCoreName" class="core-persona-name">Aura HR</span>
+              </div>
+            </div>
+
+            <div id="simStatusPill" class="studio-status-line">Preparing opening question...</div>
+
+            <div id="simCaptions" class="studio-subtitle-card">
+              <div id="simCaptionText" class="studio-subtitle-text"></div>
+              <div id="simCaptionTrans" class="sim-captions-trans"></div>
+            </div>
+
+            <div class="studio-controls-row">
+              <div id="simSelfTile" class="studio-self-card">
+                <div class="studio-self-cam-wrap">
+                  <video id="simSelfVideo" class="sim-self-video" autoplay muted playsinline></video>
+                  <span id="simSelfAvatar" class="studio-self-av">U</span>
+                </div>
+                <div>
+                  <div id="simSelfName" style="font-size: 12px; font-weight: 600; color: #fff">You</div>
+                  <div class="mic-vu-track"><div id="simMicVuFill" class="mic-vu-fill"></div></div>
+                </div>
+              </div>
+
+              <div class="studio-transport">
+                <button id="btnSimMic" class="studio-btn primary" title="Click to start/stop speaking your answer">
+                  <span id="simMicBtnLabel">🎙 Speak Answer</span>
+                </button>
+                <button id="btnSimReplay" class="studio-btn" title="Replay AI interviewer's last question">🔊 Replay</button>
+                <button id="btnSimNextPrompt" class="studio-btn" title="Move to next question">⏭ Next</button>
+                <button id="btnSimCam" class="studio-btn" title="Toggle webcam monitor">📷 Cam</button>
+                <button id="btnSimCaptions" class="studio-btn active" title="Toggle live captions">CC</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: LIVE DIALOGUE & INSTANT COACH -->
+          <aside class="studio-right">
+            <div class="studio-right-head">
+              <div>
+                <div style="font-size: 14px; font-weight: 700; color: #fff">Live Dialogue &amp; Coach</div>
+                <div class="field-hint">Speak via mic or type below. Click ✨ Hint on any question for STAR bullets.</div>
+              </div>
+              <span id="simTurnBadge" class="badge-pill">Turn 0</span>
+            </div>
+
+            <div id="simChatLog" class="sim-chat-log"></div>
+
+            <form id="simChatForm" class="sim-chat-form">
+              <input id="simChatInput" class="input" type="text" placeholder="Type your answer and press Enter..." autocomplete="off" />
+              <button type="submit" class="btn-white" style="height: 36px; padding: 0 14px">Send</button>
+            </form>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== MODAL 1: CHOOSE SIMULATION TYPE (Screenshot 6) ==================== -->
+      <div id="modalSimType" class="modal-backdrop">
+        <div class="modal-box">
+          <div class="modal-head">
+            <div class="modal-title">Choose Simulation Type</div>
+            <button class="modal-close" data-close-modal="modalSimType">×</button>
+          </div>
+          <div class="modal-body">
+            <div id="modalSimTypeList" class="sim-type-list"></div>
+            <p class="field-hint">Pick the practice scenario. Every scenario uses the same language and voice; only the AI role and how AuraHUD helps you answer differ.</p>
+          </div>
+          <div class="modal-foot">
+            <button class="btn-ghost" data-close-modal="modalSimType">Cancel</button>
+            <button id="btnSimTypeNext" class="btn-white">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL 2: SIMULATION SETUP (Screenshot 7) ==================== -->
+      <div id="modalSimSetup" class="modal-backdrop">
+        <div class="modal-box">
+          <div class="modal-head">
+            <div class="modal-title">
+              <button id="btnSimSetupBack" class="modal-close" style="font-size: 15px">‹</button>
+              <span id="simSetupHeading">Interview Simulation</span>
+            </div>
+            <button class="modal-close" data-close-modal="modalSimSetup">×</button>
+          </div>
+          <div class="modal-body">
+            <div class="field">
+              <label for="txtSimCv">CV / Candidate Profile</label>
+              <textarea id="txtSimCv" class="textarea" rows="4" placeholder="Paste or type your CV summary here (Name, Role, Experience, Skills)..."></textarea>
+              <button id="btnSimUploadCvLink" type="button" class="link-btn">Upload File / CV Photo (PDF, DOCX, TXT, Image)</button>
+              <span class="field-hint">Optional: If left empty, AI will automatically use the default sample profile.</span>
+            </div>
+
+            <div class="field">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <label for="selSimInterviewLang">Interview Language</label>
+                <span class="badge-pill" id="badgeSimIntLang">US English (US)</span>
+              </div>
+              <select id="selSimInterviewLang" class="select"></select>
+              <span class="field-hint">The language the AI interviewer speaks. Questions and voice follow this choice.</span>
+            </div>
+
+            <div class="field">
+              <div style="display: flex; justify-content: space-between; align-items: center">
+                <label for="selSimUserLang">Your Language</label>
+                <span class="badge-pill" id="badgeSimUserLang">English (US)</span>
+              </div>
+              <select id="selSimUserLang" class="select"></select>
+              <span class="field-hint">The language you speak when answering. Can differ from the interview language.</span>
+            </div>
+
+            <div class="switch-row" style="padding-top: 4px">
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; font-weight: 600">
+                  <span>Translate</span>
+                  <span id="badgeSimTransState" class="badge-pill">OFF</span>
+                </div>
+                <div class="field-hint">Translate the interviewer's speech live into your language.</div>
+              </div>
+              <label class="switch"><input id="chkSimTranslate" type="checkbox" /><span class="switch-slider"></span></label>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn-ghost" data-close-modal="modalSimSetup">Cancel</button>
+            <button id="btnSimSetupStart" class="btn-white">Start Simulation</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL 3: CHOOSE OVERLAY MODE (Screenshot 5) ==================== -->
+      <div id="modalOverlayMode" class="modal-backdrop">
+        <div class="modal-box wide">
+          <div class="modal-head">
+            <div>
+              <div class="modal-title">Choose Overlay Mode</div>
+              <div class="field-hint" style="margin-top: 3px">Overlay mode for this session. You can switch anytime.</div>
+            </div>
+            <button class="modal-close" data-close-modal="modalOverlayMode">×</button>
+          </div>
+          <div class="modal-body">
+            <div class="overlay-mode-grid">
+              <button id="btnPickFullOverlay" class="overlay-mode-card">
+                <div class="mode-preview-box">
+                  <div class="mini-orb"></div>
+                  <div class="mini-hud-full">
+                    <div class="mini-hud-bar"></div>
+                    <div class="mini-hud-panel">
+                      <div class="mini-line"></div>
+                      <div class="mini-line short"></div>
+                      <div class="mini-line"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="overlay-mode-title">
+                  <span>✨ Full Feature Mode</span>
+                  <span class="badge-pill">Full</span>
+                </div>
+                <div class="overlay-mode-desc">The full overlay: Steer AI, screen analysis, summary, teleprompter, AI model picker, and full settings.</div>
+              </button>
+
+              <button id="btnPickSimpleOverlay" class="overlay-mode-card">
+                <div class="mode-preview-box">
+                  <div class="mini-orb"></div>
+                  <div class="mini-hud-simple">
+                    <span style="font-size: 9.5px; color: #a1a1aa">Listening live...</span>
+                    <span class="mini-pill-green">Jawab Ctrl+Shift+Space</span>
+                  </div>
+                </div>
+                <div class="overlay-mode-title">
+                  <span>⚡ Simple Mode</span>
+                  <span class="badge-pill" style="color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4)">Light</span>
+                </div>
+                <div class="overlay-mode-desc">Listen only, answer via shortcut or auto answer, and translate. Lightweight and out of the way.</div>
+              </button>
+            </div>
+            <p class="field-hint" style="padding-top: 4px">Runs locally with your own BYOK API key — zero subscription limits.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL 4: UPLOAD CV / PROFILE (Screenshot 8) ==================== -->
+      <div id="modalUploadCv" class="modal-backdrop">
+        <div class="modal-box wide">
+          <div class="modal-head">
+            <div class="modal-title">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
+              <span>Upload CV / Profile</span>
+            </div>
+            <button class="modal-close" data-close-modal="modalUploadCv">×</button>
+          </div>
+          <div class="modal-body">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <button id="btnModalPickCvFile" class="btn-dark">↑ Upload PDF, DOCX, TXT or Image</button>
+                <span id="modalCvFileChip" class="badge-pill">TXT Profil_Default.txt</span>
+              </div>
+              <span id="modalCvTokens" class="field-hint">~0 tokens</span>
+            </div>
+            <div id="cvDropArea" class="cv-drop-area">
+              <textarea id="txtModalCv" class="textarea" rows="13" style="border: none; background: #0d0d11" placeholder="Paste CV text here or drag & drop PDF, DOCX, TXT, PNG, JPG, WEBP..."></textarea>
+            </div>
+          </div>
+          <div class="modal-foot split">
+            <span class="field-hint">PDF, DOCX, TXT, PNG, JPG, WEBP · You can also drag and drop files here.</span>
+            <button id="btnModalCvDone" class="btn-white">✓ Done</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL 5: GUIDED CV PROMPT (Screenshot 9) ==================== -->
+      <div id="modalGuidedCv" class="modal-backdrop">
+        <div class="modal-box narrow">
+          <div class="modal-head">
+            <div style="display: flex; gap: 6px; align-items: center">
+              <span style="width: 24px; height: 4px; border-radius: 99px; background: #fff"></span>
+              <span style="width: 24px; height: 4px; border-radius: 99px; background: #3f3f4a"></span>
+            </div>
+            <button class="btn-ghost" style="padding: 4px 8px; font-size: 12px" data-close-modal="modalGuidedCv">Close</button>
+          </div>
+          <div class="modal-body" style="padding-bottom: 24px">
+            <h2 style="font-size: 18px; color: #fff">Upload your CV first</h2>
+            <p class="field-hint" style="font-size: 13px; color: var(--text-secondary)">
+              So the AI understands you: your experience, skills, and work stories. Answers will sound like you.
+            </p>
+            <p class="field-hint">You can also set your API key anytime under AI Providers (BYOK).</p>
+            <button id="btnGuidedUploadCv" class="btn-white" style="width: 100%; margin-top: 6px">↑ Upload CV (PDF / DOCX / Photo)</button>
+            <button id="btnGuidedSkip" class="btn-ghost" style="width: 100%; font-size: 12.5px">Skip for now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script type="module" src="dashboard.js"></script>
+  </body>
+</html>

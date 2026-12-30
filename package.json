@@ -1,0 +1,62 @@
+{
+  "name": "aurahud",
+  "version": "1.0.0",
+  "description": "Personal AI Floating Overlay HUD for live meetings, teleprompter, translation, screenshot Q&A, and automated notes",
+  "main": "src/main/main.js",
+  "author": "Personal Experiment",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build:win": "electron-builder --win",
+    "build:portable": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "@google/genai": "^3.8.0",
+    "@huggingface/transformers": "^4.4.0",
+    "mermaid": "^13.0.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.personal.aurahud",
+    "productName": "AuraHUD",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "**/node_modules/onnxruntime-node/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  }
+}

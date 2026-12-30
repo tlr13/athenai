@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self';"
+    />
+    <title>AuraHUD Overlay</title>
+    <link rel="stylesheet" href="overlay.css" />
+    <script src="vendor/mermaid.min.js"></script>
+  </head>
+  <body>
+    <div id="ovShell" class="ov-shell mode-full">
+      <!-- TOP FLOATING BAR -->
+      <header class="ov-bar">
+        <div class="bar-group">
+          <span class="brand-dot" title="Seret area bar untuk memindahkan overlay"></span>
+
+          <button id="btnListen" class="pill-btn no-drag" title="Live Word-by-Word Audio Capture (Ctrl+Shift+L)">
+            <span id="listenLabel">Listen</span>
+            <span class="vu-meters">
+              <span id="vuSys" class="vu-bar"></span>
+              <span id="vuMic" class="vu-bar mic"></span>
+            </span>
+          </button>
+
+          <button id="btnSuggest" class="pill-btn emerald no-drag" title="Jawab Akumulasi Pertanyaan (Ctrl+Q / Ctrl+Shift+Space)">
+            <span>Jawab</span>
+            <kbd>Ctrl+Q</kbd>
+          </button>
+
+          <button id="btnScreenQA" class="pill-btn full-only no-drag" title="Snap Full Screen & Analyze (Ctrl+Shift+S)">
+            <span>Snap</span>
+          </button>
+
+          <button id="btnCropScreen" class="pill-btn full-only no-drag" title="Select Screen Area to Crop (Ctrl+Shift+X)">
+            <span>Crop</span>
+          </button>
+
+          <button id="btnQuickNotes" class="pill-btn full-only no-drag" title="Generate Live Summary">
+            <span>Summary</span>
+          </button>
+        </div>
+
+        <div class="bar-group no-drag">
+          <select id="modeSelect" class="mode-select full-only" title="Conversation Mode"></select>
+
+          <button id="btnToggleMode" class="pill-btn" title="Switch Full / Simple Mode">Light</button>
+
+          <button id="btnPrivacy" class="icon-btn shield-on" title="Privacy Shield: Hidden from Screen Share (Ctrl+Shift+P)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </button>
+
+          <button id="btnGhost" class="icon-btn" title="Ghost / Click-Through (Ctrl+Shift+G)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 10h.01M15 10h.01" />
+              <path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8Z" />
+            </svg>
+          </button>
+
+          <button id="btnCollapse" class="icon-btn" title="Collapse / Expand">
+            <svg id="collapseIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m18 15-6-6-6 6" />
+            </svg>
+          </button>
+
+          <button id="btnEndOverlay" class="icon-btn end" title="Save & Close Overlay">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="ghost-banner">
+        Ghost Mode active (click-through) — press <kbd>Ctrl+Shift+G</kbd> to interact again
+      </div>
+
+      <!-- Hidden interim compat marker -->
+      <div id="interimStrip" class="interim-strip" style="display: none"><span id="interimText"></span></div>
+
+      <!-- SIMPLE LIGHT MODE BODY -->
+      <section class="simple-stage simple-only">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <div style="display: flex; gap: 10px; align-items: center">
+            <label class="mini-toggle"><input id="chkSimpleAuto" type="checkbox" /><span>Auto Answer</span></label>
+            <label class="mini-toggle"><input id="chkSimpleTrans" type="checkbox" /><span>Translate</span></label>
+          </div>
+          <span id="simpleStateText" style="font-size: 11px; color: var(--text-muted)">Ready</span>
+        </div>
+
+        <div id="simpleLiveCard" class="live-speaker-card" style="margin: 0">
+          <div class="live-speaker-head">
+            <span class="live-speaker-tag">● SPEAKER LIVE</span>
+            <div class="live-speaker-actions">
+              <button id="btnSimpleResetAcc" type="button" class="chip-btn">New</button>
+              <button id="btnSimpleAnswerAcc" type="button" class="btn-answer-acc">⚡ Jawab Ctrl+Q</button>
+            </div>
+          </div>
+          <div id="simpleHeardText" class="live-speaker-body empty">Menunggu suara lawan bicara (kata demi kata muncul di sini)...</div>
+          <div id="simpleHeardTrans" class="live-speaker-trans"></div>
+        </div>
+
+        <div id="simpleQaCard" class="qa-card" style="display: none">
+          <div class="qa-card-ans-head">
+            <div class="qa-card-ans-left">
+              <span class="qa-answer-label">SUGGESTED ANSWER</span>
+              <span id="simpleLatencyBadge" class="latency-pill" style="display: none"></span>
+            </div>
+            <button id="btnSimpleCopyAns" type="button" class="chip-btn">Copy</button>
+          </div>
+          <div id="simpleAnswerContent" class="answer-content"></div>
+        </div>
+      </section>
+
+      <!-- FULL FEATURE MODE TABS -->
+      <nav class="ov-tabs full-only">
+        <div class="tab-group">
+          <button class="tab-btn active" data-tab="copilot">Copilot</button>
+          <button class="tab-btn" data-tab="transcript">
+            History <span id="trBadge" class="tab-badge hidden">0</span>
+          </button>
+          <button class="tab-btn" data-tab="notes">Summary</button>
+        </div>
+        <button id="btnOpenSettingsDash" class="model-chip" title="Open Provider & Model Settings in Dashboard">
+          Gemini · gemini-3.1-flash-lite
+        </button>
+      </nav>
+
+      <!-- FULL FEATURE MODE BODY -->
+      <main class="ov-body full-only">
+        <!-- TAB 1: COPILOT + UNIFIED Q&A CARD + LIVE ACCUMULATOR -->
+        <section id="ov-tab-copilot" class="tab-panel active">
+          <div class="sub-bar">
+            <div class="bar-group">
+              <label class="mini-toggle" title="Auto-Answer on detected questions">
+                <input id="chkAutoSuggest" type="checkbox" /><span>Auto</span>
+              </label>
+              <label class="mini-toggle" title="Include Mermaid architecture/flow diagrams">
+                <input id="chkDrawDiagram" type="checkbox" /><span>Diagram</span>
+              </label>
+              <label class="mini-toggle" title="Live translate speaker text">
+                <input id="chkQuickTranslate" type="checkbox" /><span>Translate</span>
+              </label>
+            </div>
+            <div class="bar-group">
+              <div class="style-seg" title="Switch answer format between natural spoken script and scannable bullets">
+                <button id="btnStyleNatural" type="button" class="style-seg-btn active">Natural</button>
+                <button id="btnStyleBullets" type="button" class="style-seg-btn">Bullets</button>
+              </div>
+              <button id="btnClearCopilot" class="chip-btn">Clear</button>
+            </div>
+          </div>
+
+          <!-- MULTI-SCREENSHOT QUEUE -->
+          <div id="screenshotQueue" class="screenshot-queue">
+            <div id="queueThumbs" class="queue-thumbs"></div>
+            <div class="bar-group">
+              <button id="btnAnalyzeQueue" class="pill-btn white" style="height: 24px; font-size: 11px">Analyze All</button>
+              <button id="btnClearQueue" class="chip-btn">Clear</button>
+            </div>
+          </div>
+
+          <!-- UNIFIED Q&A ANSWER STAGE -->
+          <div id="copilotStage" class="stage-scroll">
+            <div id="emptyHero" class="empty-state">
+              <div style="font-size: 13.5px; font-weight: 600; color: #fff">Siap Menjawab Cepat (&lt;1 Detik)</div>
+              <div style="font-size: 12px; max-width: 440px; line-height: 1.55">
+                Klik <strong>Listen</strong> (<kbd>Ctrl+Shift+L</kbd>) atau mulai <strong>Voice Studio</strong>. Setiap kata lawan bicara muncul real-time di bawah, lalu tekan <strong>Ctrl+Q</strong> untuk jawaban natural siap baca sesuai CV Anda.
+              </div>
+            </div>
+
+            <div id="answerWrap" style="display: none">
+              <div class="qa-card">
+                <div class="qa-card-q-row">
+                  <span id="qaSpeakerTag" class="qa-speaker-pill">SPEAKER</span>
+                  <div id="qaQuestionText" class="qa-question-text"></div>
+                  <button id="btnCopyQuestion" type="button" class="qa-mini-icon" title="Copy question">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="qa-divider"></div>
+
+                <div class="qa-card-ans-head">
+                  <div class="qa-card-ans-left">
+                    <span class="qa-answer-label">SUGGESTED ANSWER</span>
+                    <button id="btnCopyAnswer" type="button" class="qa-mini-icon" title="Copy suggested answer">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                    </button>
+                    <span id="qaLatencyBadge" class="latency-pill" style="display: none"></span>
+                  </div>
+                  <div class="qa-card-ans-right">
+                    <span id="answerStatusLabel" class="qa-status-text">Ready</span>
+                    <button id="btnReviseAnswer" type="button" class="qa-revise-btn" title="Regenerate a fresher, smoother version">
+                      Revision
+                    </button>
+                  </div>
+                </div>
+
+                <div id="answerContent" class="answer-content"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LIVE ACCUMULATING SPEAKER CARD (AUTO-COMPACTS WHEN ANSWERED) -->
+          <div id="liveSpeakerCard" class="live-speaker-card">
+            <div class="live-speaker-head">
+              <div class="live-speaker-tag">
+                <span>SPEAKER DETECTED</span>
+                <button id="btnCopyAcc" type="button" class="chip-btn" style="padding: 1px 6px; font-size: 10px" title="Copy accumulated text">Copy</button>
+                <span id="accWordCount" style="color: var(--text-muted); font-weight: 500; text-transform: none; letter-spacing: 0">0 words</span>
+                <span id="prewarmReadyTag" class="prewarm-pill" style="display: none">⚡ Instant Ready</span>
+              </div>
+              <div class="live-speaker-actions">
+                <button id="btnResetAcc" type="button" class="chip-btn" title="Start fresh question buffer">New Turn</button>
+                <button id="btnAnswerAcc" type="button" class="btn-answer-acc" title="Answer full accumulated question (Ctrl+Q)">
+                  ⚡ Jawab (Ctrl+Q)
+                </button>
+              </div>
+            </div>
+            <div id="liveSpeakerBody" class="live-speaker-body empty">
+              Menunggu suara lawan bicara — setiap kata akan muncul otomatis di sini secara real-time...
+            </div>
+            <div id="liveSpeakerTrans" class="live-speaker-trans"></div>
+          </div>
+
+          <!-- PREDICTED FOLLOW-UP / NEXT QUESTION CHIPS (Q1, Q2, Q3) -->
+          <div id="followUpStrip" class="followup-strip">
+            <span class="followup-icon" title="Suggested next / follow-up questions">≡</span>
+            <div id="followUpList" class="followup-list"></div>
+          </div>
+
+          <!-- LIVE MIC ("YOU:") + QUICK STEER CHIPS -->
+          <div class="steer-strip">
+            <div class="you-live-row">
+              <span id="micLiveIndicator" style="color: var(--text-muted); font-weight: 600">● Standby</span>
+              <span id="youLiveText" class="you-live-text">YOU: —</span>
+            </div>
+            <div class="steer-chips">
+              <button type="button" class="steer-chip" data-steer="opening">Opening greeting</button>
+              <button type="button" class="steer-chip" data-steer="shorten">Be more concise</button>
+              <button type="button" class="steer-chip" data-steer="example">Give example</button>
+              <button type="button" class="steer-chip" data-steer="think">Ask for time to think</button>
+              <button type="button" class="steer-chip" data-steer="diagram">Draw diagram</button>
+              <button type="button" class="steer-chip" data-steer="close">Close politely</button>
+            </div>
+          </div>
+
+          <!-- STEER / ASK INPUT -->
+          <form id="askForm" class="ask-bar">
+            <input id="askInput" class="ask-input" type="text" placeholder="Type instruction to steer AI or ask anything... (Enter)" autocomplete="off" />
+            <button id="btnAttachSnap" type="button" class="icon-btn" title="Add full screen to queue (up to 4)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            </button>
+            <button id="btnAskSend" type="submit" class="pill-btn white">Ask</button>
+            <button id="btnAskStop" type="button" class="pill-btn recording" style="display: none">Stop</button>
+          </form>
+        </section>
+
+        <!-- TAB 2: FULL TRANSCRIPT HISTORY -->
+        <section id="ov-tab-transcript" class="tab-panel">
+          <div class="sub-bar">
+            <div class="bar-group">
+              <label class="mini-toggle"><input id="chkTranslate" type="checkbox" /><span>Live Translate →</span></label>
+              <select id="translateTarget" class="mode-select"></select>
+              <span id="echoBlockedBadge" style="font-size: 10.5px; color: var(--text-muted)">Echo Guard: ON</span>
+            </div>
+            <div class="bar-group">
+              <button id="btnCopyTranscript" class="chip-btn">Copy</button>
+              <button id="btnClearTranscript" class="chip-btn">Clear</button>
+            </div>
+          </div>
+          <div id="transcriptList" class="stage-scroll">
+            <div class="empty-state">Full session transcript history will appear here.</div>
+          </div>
+        </section>
+
+        <!-- TAB 3: SUMMARY / NOTES -->
+        <section id="ov-tab-notes" class="tab-panel">
+          <div class="sub-bar">
+            <button id="btnGenNotes" class="pill-btn white">Generate Summary</button>
+            <div class="bar-group">
+              <button id="btnCopyNotes" class="chip-btn">Copy</button>
+              <button id="btnExportNotes" class="chip-btn">Export .md</button>
+            </div>
+          </div>
+          <div id="notesOutput" class="stage-scroll answer-content">
+            <div class="empty-state">Click <strong>Generate Summary</strong> to summarize the live transcript into notes, fit signals &amp; action items.</div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script type="module" src="overlay.js"></script>
+  </body>
+</html>
