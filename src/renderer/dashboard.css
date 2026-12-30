@@ -83,6 +83,23 @@ body {
   gap: 8px;
 }
 
+.titlebar-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.onb-logo-img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: contain;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 8px 24px rgba(56, 189, 248, 0.22));
+}
+
 .titlebar-brand {
   font-weight: 800;
   font-size: 14px;

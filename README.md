@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="assets/icon.png" alt="AthenAI" width="72" height="72" />
+</p>
+
 # AthenAI — Personal AI Work & Meeting Assistant
 
 Aplikasi desktop **Electron** bergaya *monochrome pitch-black studio* dengan arsitektur **2 jendela** (*Main Workspace* + *Dual-Mode Floating Overlay*) untuk latihan wawancara, rapat klien, presentasi, dan asisten real-time berbasis **BYOK (Bring Your Own Key)** atau **Local Offline**.

@@ -180,7 +180,7 @@ function createDashboardWindow() {
   const saved = appConfig.dashboardBounds || {};
   const w = Math.min(Math.max(saved.width || 1240, 960), workW - 20);
   const h = Math.min(Math.max(saved.height || 780, 620), workH - 20);
-  const iconPath = getAssetPath('icon.png');
+  const iconPath = getAssetPath(process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 
   dashboardWindow = new BrowserWindow({
     width: w,
@@ -251,7 +251,7 @@ function createOrShowOverlayWindow(opts = {}) {
 
   const x = typeof saved.x === 'number' ? saved.x : Math.round((workW - winW) / 2);
   const y = typeof saved.y === 'number' ? saved.y : 26;
-  const iconPath = getAssetPath('icon.png');
+  const iconPath = getAssetPath(process.platform === 'win32' ? 'icon.ico' : 'icon.png');
 
   overlayWindow = new BrowserWindow({
     width: winW,
